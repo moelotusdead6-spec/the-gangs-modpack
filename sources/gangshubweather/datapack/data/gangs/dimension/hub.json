@@ -1,0 +1,13 @@
+{
+  "type": "gangssnow:hub",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "layers": [],
+      "biome": "gangssnow:snowy_void",
+      "lakes": false,
+      "features": false,
+      "structure_overrides": []
+    }
+  }
+}

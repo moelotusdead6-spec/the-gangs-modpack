@@ -1,0 +1,11 @@
+{
+  "configVersion": 2,
+  "blacklisted_items": [
+    "!cobblemon:(?!display_case$).*"
+  ],
+  "blacklisted_nbt": [],
+  "only_disable_interactions": [],
+  "only_disable_attacks": [],
+  "only_disable_recipes": [],
+  "use_hashmap_optimizations": false
+}

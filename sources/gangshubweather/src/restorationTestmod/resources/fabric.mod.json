@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "gangshubrestore_smoke",
+  "version": "1.0.0",
+  "name": "Hub Restoration Smoke Test",
+  "environment": "server",
+  "entrypoints": {
+    "server": ["com.gangs.hubweather.HubRestorationSmoke"]
+  },
+  "depends": {
+    "fabricloader": ">=0.15.6",
+    "minecraft": "1.20.1",
+    "java": ">=17",
+    "fabric-api": "*",
+    "carpet": "*"
+  }
+}

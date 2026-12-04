@@ -1,8 +1,8 @@
 name = "Gang Shop"
-filename = "gangshop-1.0.14.jar"
+filename = "gangshop-1.0.16.jar"
 side = "server"
 
 [download]
-url = "https://moelotusdead6-spec.github.io/the-gangs-modpack/artifacts/gangshop-1.0.14.jar"
+url = "https://moelotusdead6-spec.github.io/the-gangs-modpack/artifacts/gangshop-1.0.16.jar"
 hash-format = "sha256"
-hash = "77670b782078e88873b8159a92934a7d51ae2d8374a9fb119c409591742ef46c"
+hash = "50277f6d843113f80877f9b0ab296fd8188b9df8ee60783d9609f851aa8a1720"

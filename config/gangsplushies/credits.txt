@@ -1,0 +1,48 @@
+Gangs Plushies - model credits
+
+The Gangs Plushies mod uses models from Cobblemon:
+https://modrinth.com/mod/cobblemon
+
+The expanded local preview also used models adapted from BCG x AllTheMons
+1.2.0, by BigChadGuys and contributors. Those additional models are not
+included in the base-only release:
+https://modrinth.com/datapack/bcg-x-atm/version/xaGg8S9C
+BCG x AllTheMons identifies AllTheMons, originally created by easy_____, as
+its upstream project: https://modrinth.com/datapack/allthemons
+
+The following creators and projects are credited by BCG x AllTheMons:
+
+Allone - Allone's Additions
+https://modrinth.com/datapack/notsocobblemon-allones-additions
+ASHISK - Ashimons
+https://modrinth.com/datapack/ashimons
+BeeZy and IZetyXX - LackingMons
+https://modrinth.com/datapack/lackingmons
+BifeSalgado - OdysseyMons
+https://modrinth.com/resourcepack/odysseymons
+Bwavii - WaviMons
+https://modrinth.com/datapack/wavimons-(cobblemon)
+El Pigeon - Pigeon's PokePack
+https://modrinth.com/datapack/pigeons-poke-pack
+Genotype - GenoMons
+https://modrinth.com/datapack/genomons
+iMystxc - MysticMons
+https://modrinth.com/datapack/mysticmons
+Kale - Kale's Collection
+https://modrinth.com/datapack/kales-cobblemon-collection
+LegenTM - HiddenMons
+https://modrinth.com/datapack/hiddenmons-cobblemon
+NetImmerse - The Jewel Pokemon
+https://modrinth.com/datapack/the-jewel-pokmon-cobblemon
+Raspix - CobbleCats
+https://modrinth.com/datapack/cobble-cats
+RedRibbon - MissingMons
+https://modrinth.com/datapack/missingmons-cobblemon
+Salt - SaltMons
+https://modrinth.com/datapack/saltmons
+YaBoiBruno - MoreMons
+https://modrinth.com/resourcepack/moremons
+
+The additional model archive retains its upstream README and describes the
+local modifications. These credits do not themselves grant redistribution
+rights; publication remains pending verification of applicable permissions.

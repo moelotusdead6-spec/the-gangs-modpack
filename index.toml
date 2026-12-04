@@ -49,6 +49,14 @@ file = "config/bcc.json"
 hash = "d5fe406368e27abebf69930effee725fd4836e16178da9ebcfc944d08e869733"
 
 [[files]]
+file = "config/cobblemon/main.json"
+hash = "6056979039bddc94fca16d2dc1696091d554b89920274c854db12ce847a5a878"
+
+[[files]]
+file = "config/cobblemon/starters.json"
+hash = "f68064403d4d7934a4ea1add85206c4f4881b317427ca9e30fb17d712143315e"
+
+[[files]]
 file = "config/defaultoptions/keybindings.txt"
 hash = "3dcbb188d63bf42e2689f6857f4800e496b0388724033fe945ea107432c0e328"
 
@@ -125,6 +133,14 @@ file = "config/gangshop/prices.json"
 hash = "6adeb70ccdd238f9ef40413e5b3c98471682ce8f74fce8be94c81ab73cd0f9b6"
 
 [[files]]
+file = "config/gangsplushies/credits.txt"
+hash = "9a49e12fd53f5b37b74c0a98d88062ad15d039cf49ca85b42369baf6cb506215"
+
+[[files]]
+file = "config/gangsplushies/rules.json"
+hash = "b7ccdb6f4fc5c7f2b53dd2e808881845b0083b74bfaea9a5983bc70bfa87a919"
+
+[[files]]
 file = "config/gangstrials.json"
 hash = "14b62e9956796a530d71a629af4802fcab79f738626aebcd19312c9cdaafce9d"
 
@@ -139,6 +155,10 @@ hash = "4d41c81690ad212740d7abee67666c6c8b1299738558c4152d8085ffeb58c67a"
 [[files]]
 file = "config/immersive_furniture.json"
 hash = "a82332c4c241ec651307045a1bddb4babe468d857c31f60b465ba907e83f5e46"
+
+[[files]]
+file = "config/item_obliterator.json5"
+hash = "c9b841c800b89318560111c652ed0d3ffc460eef460c880cf2fc06d123657ecf"
 
 [[files]]
 file = "config/itemborders-common.toml"
@@ -1372,6 +1392,11 @@ hash = "05acd939f866a4eb75d20894fa57abee8bddba46ad4d310775c6531a89cada4f"
 metafile = true
 
 [[files]]
+file = "mods/cobblemon.pw.toml"
+hash = "cdfacb3f29c3efb63f047334637855ccabf27f98270003d507a57d8881ab463a"
+metafile = true
+
+[[files]]
 file = "mods/commandlimits-direct.pw.toml"
 hash = "b8ff0e69e485d4e2feb0f1ea7086485b95548be94a2d97a2b90e7be2fca88383"
 metafile = true
@@ -1658,12 +1683,17 @@ metafile = true
 
 [[files]]
 file = "mods/gangshop-direct.pw.toml"
-hash = "981bf7eb718281eb6a58fcc2960a50d8709fd37c6c2b82a619c9598c9b016138"
+hash = "cc5d286135b0fb5a200d36a57df290b7107949321c47b2a880c4ed8a842abf64"
 metafile = true
 
 [[files]]
 file = "mods/gangsmounts-direct.pw.toml"
 hash = "ee5252bc13f91f47536b021e097d8711571ee3a623cd87f9b2e0b073e81d4acc"
+metafile = true
+
+[[files]]
+file = "mods/gangsplushies-direct.pw.toml"
+hash = "460bfa8fe052128b9121d89de663c0c497cc6e6833ef9d8bc53e19cd22aca439"
 metafile = true
 
 [[files]]
@@ -1729,6 +1759,11 @@ metafile = true
 [[files]]
 file = "mods/iris-1.7.6+mc1.20.1.pw.toml"
 hash = "b608b7f64c763fc50b5151b2511b5cc3d43f6a47cf12fc770fd6ee41db1218a3"
+metafile = true
+
+[[files]]
+file = "mods/item-obliterator-direct.pw.toml"
+hash = "5dbbebb1be98bfa055096c70fcbf668553b736ad2f9d20a5ff2d2cafc40968c1"
 metafile = true
 
 [[files]]
@@ -2249,6 +2284,11 @@ metafile = true
 [[files]]
 file = "mods/retired-gangshop-1-0-0.pw.toml"
 hash = "85126572a7b42ca8ff75a750444fe7ffb8a6b8f0e48cbe671bec234498f28853"
+metafile = true
+
+[[files]]
+file = "mods/retired-gangshop-1-0-14.pw.toml"
+hash = "3db4b9c00851356dddb0992a034a2267c855b36681c63f4a44b7cb2eee644c15"
 metafile = true
 
 [[files]]
