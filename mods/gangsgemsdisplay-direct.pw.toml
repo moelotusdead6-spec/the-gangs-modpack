@@ -1,8 +1,8 @@
 name = "Gang Gems Display"
-filename = "gangsgemsdisplay-0.1.0.jar"
+filename = "gangsgemsdisplay-0.1.1.jar"
 side = "both"
 
 [download]
-url = "https://moelotusdead6-spec.github.io/the-gangs-modpack/artifacts/gangsgemsdisplay-0.1.0.jar"
+url = "https://moelotusdead6-spec.github.io/the-gangs-modpack/artifacts/gangsgemsdisplay-0.1.1.jar"
 hash-format = "sha256"
-hash = "93c64c3a5eb52aea0a684cc2618b79cbe4920f4175b65435e687c0263785bb13"
+hash = "25cc74fce500f1848d7a1046da29fd2d01a22195be627529da7a613c4c46a477"

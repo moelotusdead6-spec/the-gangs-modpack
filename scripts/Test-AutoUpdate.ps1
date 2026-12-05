@@ -9,6 +9,10 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $repo = [IO.Directory]::GetParent($PSScriptRoot).FullName
 $indexCheck = Join-Path $PSScriptRoot 'Test-PackwizIndex.ps1'
 & $indexCheck -PackDirectory $repo
+$packIndex = [IO.File]::ReadAllText((Join-Path $repo 'index.toml'))
+if ($packIndex -notmatch '(?m)^file = "config/immersive_furniture\.json"\r?\nhash = "[a-f0-9]+"\r?\npreserve = true\r?$') {
+    throw 'The furniture configuration must be marked preserve in the pack index.'
+}
 $root = Join-Path $repo ('tmp\auto-update-test-' + (Get-Date -Format 'yyyyMMdd-HHmmss-ffff'))
 $published = Join-Path $root 'published'
 $game = Join-Path $root 'client'
@@ -218,6 +222,7 @@ hash = "$hash"
         Write-Fixture (Join-Path $published 'config\defaultoptions\options.txt') "generation:$generation"
         Write-Fixture (Join-Path $published 'config\defaultoptions\keybindings.txt') "key_key.forward:generation-$generation"
         Write-Fixture (Join-Path $published 'config\defaultoptions\servers.dat') "default-server-generation-$generation"
+        Write-Fixture (Join-Path $published 'config\immersive_furniture.json') "{`"generation`":$generation}"
         foreach ($relative in @('config\paxi\datapacks\gangs_kits\data\gangs\loot_tables\kits\monthly.json',
                 'config\randomcollections\config.json',
                 'config\fancymenu\options.txt',
@@ -232,6 +237,15 @@ hash = "$hash"
         try {
             & packwiz refresh
             if ($LASTEXITCODE -ne 0) { throw 'Fixture Packwiz refresh failed.' }
+            if ($generation -eq 2) {
+                $indexPath = Join-Path $published 'index.toml'
+                $indexText = [IO.File]::ReadAllText($indexPath)
+                $pattern = '(?m)(^file = "config/immersive_furniture\.json"\r?\n)(hash = "[a-f0-9]+"\r?\n)'
+                Require ([regex]::Matches($indexText, $pattern).Count -eq 1) 'Furniture fixture index entry is missing.'
+                Write-Fixture $indexPath ([regex]::Replace($indexText, $pattern, '$1$2preserve = true' + "`n"))
+                & packwiz refresh
+                if ($LASTEXITCODE -ne 0) { throw 'Preserved fixture Packwiz refresh failed.' }
+            }
         } finally { Pop-Location }
         & $indexCheck -PackDirectory $published
         $index = [IO.File]::ReadAllText((Join-Path $published 'index.toml'))
@@ -246,6 +260,13 @@ hash = "$hash"
         }
         Require ([IO.File]::ReadAllText((Join-Path $game 'config\defaultoptions\options.txt')) -ceq "generation:$generation") 'Managed defaults did not update.'
         Require ([IO.File]::ReadAllText((Join-Path $game 'config\defaultoptions\keybindings.txt')) -ceq "key_key.forward:generation-$generation") 'Managed keybinding defaults did not update.'
+        $furnitureConfig = Join-Path $game 'config\immersive_furniture.json'
+        if ($generation -eq 1) {
+            Require ([IO.File]::ReadAllText($furnitureConfig) -ceq '{"generation":1}') 'Furniture fixture was not installed.'
+            Write-Fixture $furnitureConfig '{"favorites":["player-favorite"],"bakedAtlasSize":2048}'
+        } else {
+            Require ([IO.File]::ReadAllText($furnitureConfig) -ceq '{"favorites":["player-favorite"],"bakedAtlasSize":2048}') 'Furniture preferences were replaced.'
+        }
         foreach ($relative in @('config\paxi\datapacks\gangs_kits\data\gangs\loot_tables\kits\monthly.json',
                 'config\randomcollections\config.json',
                 'config\fancymenu\options.txt',
@@ -289,10 +310,12 @@ hash = "$hash"
     New-Item -ItemType Directory -Path (Join-Path $existingGame 'mods') -Force | Out-Null
     $existingMetadata = Join-Path $existingInstance 'mmc-pack.json'
     Write-Fixture $existingMetadata $initialInstance
+    Write-Fixture (Join-Path $existingGame 'config\immersive_furniture.json') '{"favorites":["existing-favorite"]}'
     Copy-Item -LiteralPath $mixinPayload -Destination (Join-Path $existingGame "mods\$mixinName")
     Copy-Item -LiteralPath $oldMapPayload -Destination (Join-Path $existingGame 'mods\effective-2.3.2-1.20.1.jar')
     $existing = Invoke-FixtureUpdate 'existing-mixinextras' ([ref]$pending) $existingGame
     Require ($existing.ExitCode -eq 0) "Automatic update failed with an existing MixinExtras jar:`r`n$($existing.Log)"
+    Require ([IO.File]::ReadAllText((Join-Path $existingGame 'config\immersive_furniture.json')) -ceq '{"favorites":["existing-favorite"]}') 'First installation replaced existing furniture preferences.'
     Require ((Get-FileHash -LiteralPath (Join-Path $existingGame "mods\$mixinName") -Algorithm SHA512).Hash.ToLowerInvariant() -ceq $mixinHash) 'The existing MixinExtras jar was not preserved correctly.'
     Require ((Get-FabricVersion $existingMetadata) -ceq '0.19.5') 'The existing instance did not receive the Fabric Loader update.'
     Require ((Get-FileHash -LiteralPath (Join-Path $existingGame 'mods\effective-2.3.2-1.20.1.jar')).Hash -ceq
@@ -308,6 +331,6 @@ hash = "$hash"
     Require (Test-Path -LiteralPath (Join-Path $serverGame 'mods\server-fixture.jar')) 'A server-side update skipped the server fixture.'
     Require (-not (Test-Path -LiteralPath (Join-Path $serverGame 'mods\effective-2.2.2.1.jar')) -and
         -not (Test-Path -LiteralPath (Join-Path $serverGame 'mods\effective-2.3.2-1.20.1.jar'))) 'The server update installed client-only Effective or its retirement placeholder.'
-    Write-Output 'PASS: Packwiz checksum failure and recovery, Effective downgrade and managed/unmanaged jar retirement, map mod retirement and upgrade, automatic Fabric Loader and client-only MixinExtras updates, an existing matching jar, server-side exclusion, managed defaults, personal settings and mod preservation.'
+    Write-Output 'PASS: Packwiz checksum failure and recovery, Effective downgrade and managed/unmanaged jar retirement, map mod retirement and upgrade, automatic Fabric Loader and client-only MixinExtras updates, an existing matching jar, server-side exclusion, managed defaults, furniture preferences and mod preservation.'
 } finally { $listener.Stop(); $listener.Close() }
 Remove-Item -LiteralPath $root -Recurse

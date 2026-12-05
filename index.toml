@@ -155,6 +155,7 @@ hash = "4d41c81690ad212740d7abee67666c6c8b1299738558c4152d8085ffeb58c67a"
 [[files]]
 file = "config/immersive_furniture.json"
 hash = "a82332c4c241ec651307045a1bddb4babe468d857c31f60b465ba907e83f5e46"
+preserve = true
 
 [[files]]
 file = "config/item_obliterator.json5"
@@ -1678,7 +1679,7 @@ metafile = true
 
 [[files]]
 file = "mods/gangsgemsdisplay-direct.pw.toml"
-hash = "99849a677db351f7dec15ee5fef7dc36b9109337082a794a91b576fad55b6794"
+hash = "ff3c92cc6d5951f40a6caceab24cebaa0e663075e8c1f4f630c44848c96f329b"
 metafile = true
 
 [[files]]

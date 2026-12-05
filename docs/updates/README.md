@@ -1,5 +1,20 @@
 # Updating The Gangs Modpack
 
+## Furniture texture cache (v1.1.36)
+
+The client display companion increases the Immersive Furniture baked texture
+cache to the configured 8192 cap, subject to the player's graphics-hardware
+limit. This can use substantially more graphics memory and does not guarantee
+that the cache will never fill. The existing Refresh action remains available.
+Player furniture settings and favorites are preserved. After publication,
+close Minecraft and press Play in the existing
+auto-updating Prism instance. The server does not render this cache and needs
+no corresponding atlas change or restart.
+
+Packet Fixer is already included for both client and server; Immersive
+Furniture warns when it is missing from the client. The pack retains its
+bounded packet settings rather than enabling unlimited packet sizes.
+
 ## Gang Shop GUI (v1.1.33)
 
 Close Minecraft and press Play in the auto-updating Prism instance before
