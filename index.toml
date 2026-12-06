@@ -6,11 +6,11 @@ hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 
 [[files]]
 file = "ARTIFACTS.md"
-hash = "d1999bb8305891afe9e89b1896e2e0908af5b1eba609b61c0cfe8e5ccb1d35c9"
+hash = "3c53e9959df1a67f4ea2f323f8c5afe7505bdcee101f0e95ba86e4993dfc3af0"
 
 [[files]]
 file = "README.md"
-hash = "c1c61b4f7d8c8ac2717bbc2e0f0dbf4c31f254f6ed48494eabf687b121a2851d"
+hash = "af7122f800426c50299abc31ce926ec642b114a13b76eee1edf4d54e08777436"
 
 [[files]]
 file = "config/EssentialCommands.properties"
@@ -126,7 +126,7 @@ hash = "6914dcd207b6c70376e46d32b64bce5e5c6bc0116a16b1a46f2d588e36ba0aff"
 
 [[files]]
 file = "config/gangshop/overrides.json"
-hash = "4a005df5d05e5152b062dbd80828a742494e1483461b39d31f57124fa9ec1873"
+hash = "33a3616ba75d3fb918d1e088e119b872fa8dca34e58ac95e8e7e7658f8149f07"
 
 [[files]]
 file = "config/gangshop/prices.json"
@@ -871,7 +871,7 @@ hash = "d022c03cd1366878024d932aca7e3eda35a9f19e87bac7fc11bf8e1521d36ac7"
 
 [[files]]
 file = "index.html"
-hash = "54facbd9cebbe37af8fae9582363b840728ce8509f53a623695ed96cd625ffbd"
+hash = "8510cc1bad36b4fcd5b2113f3b1a6abd5236339b26f232970b0b19fe25debb6c"
 
 [[files]]
 file = "mods/.gitkeep"
@@ -1644,7 +1644,7 @@ metafile = true
 
 [[files]]
 file = "mods/gang-shop-gui-direct.pw.toml"
-hash = "90056822c1dae499169bcd8d543b91a5c06752107864903034243c12afb5c127"
+hash = "d2ff2e4775838bb845791a8714d59a56b16045850eaa1d95263316407e4fec95"
 metafile = true
 
 [[files]]
@@ -1999,7 +1999,7 @@ metafile = true
 
 [[files]]
 file = "mods/neon-wall-wonders.pw.toml"
-hash = "8a72a9a5ac24ee5a3820f2aa5f4d9741b41a3499fe3a78008239865ed86ed8f9"
+hash = "c103766f5e289768fc24a4ecd17fa441a59038e5aa5966517c4b33ce06e6dc30"
 metafile = true
 
 [[files]]

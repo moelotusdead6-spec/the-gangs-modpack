@@ -8,9 +8,9 @@ Add-Type -AssemblyName System.IO.Compression
 $repo = [IO.Directory]::GetParent($PSScriptRoot).FullName
 $namespace = 'neon-wall-wonders-gwbzt3mk'
 $jarName = "$namespace.jar"
-$jarPath = Join-Path $repo "artifacts\$jarName"
-$oldJarPath = Join-Path $repo "artifacts\$namespace (10).jar"
-$expectedHash = '0c9fcc4a8d8468b477f11214efdf8220bfd3e3402b7d56478caeda84efc26f29'
+$jarPath = Join-Path $repo "artifacts\neon-17\$jarName"
+$oldJarPath = Join-Path $repo "artifacts\$jarName"
+$expectedHash = 'eb805fc2e5f399f12c0a0c61f5b7c30628dd591e5416c008692b5c964373c7f4'
 
 function Require([bool]$Condition, [string]$Message) {
     if (-not $Condition) { throw $Message }
@@ -37,31 +37,31 @@ function Get-NeonIds($Archive) {
     return ,$ids
 }
 
-Require (Test-Path -LiteralPath $jarPath -PathType Leaf) 'V11 jar is missing.'
-Require ((Get-FileHash -LiteralPath $jarPath -Algorithm SHA256).Hash.ToLowerInvariant() -ceq $expectedHash) 'V11 jar checksum does not match the official download.'
+Require (Test-Path -LiteralPath $jarPath -PathType Leaf) 'V17 jar is missing.'
+Require ((Get-FileHash -LiteralPath $jarPath -Algorithm SHA256).Hash.ToLowerInvariant() -ceq $expectedHash) 'V17 jar checksum does not match the supplied download.'
 $archive = [IO.Compression.ZipFile]::OpenRead($jarPath)
 try {
     $manifest = Read-ZipText $archive 'fabric.mod.json' | ConvertFrom-Json
-    Require ($manifest.id -ceq $namespace -and $manifest.version -ceq '11.0.0') 'Unexpected Fabric mod ID or version.'
-    Require ($manifest.custom.'creativemode:mod'.modVersion -eq 11) 'Unexpected CreativeMode version.'
+    Require ($manifest.id -ceq $namespace -and $manifest.version -ceq '17.0.0') 'Unexpected Fabric mod ID or version.'
+    Require ($manifest.custom.'creativemode:mod'.modVersion -eq 17) 'Unexpected CreativeMode version.'
     Require ($manifest.depends.minecraft -ceq '~1.20.1') 'Unexpected Minecraft requirement.'
     Require ($null -ne $archive.GetEntry("LICENSE_$($namespace.Replace('-', '_'))")) 'Embedded license is missing.'
     $ids = Get-NeonIds $archive
 } finally { $archive.Dispose() }
-Require ($ids.Count -eq 87) "Expected 87 V11 sign models, found $($ids.Count)."
+Require ($ids.Count -eq 98) "Expected 98 V17 sign models, found $($ids.Count)."
 
 $oldArchive = [IO.Compression.ZipFile]::OpenRead($oldJarPath)
 try { $oldIds = Get-NeonIds $oldArchive } finally { $oldArchive.Dispose() }
-Require ($oldIds.Count -eq 65) "Expected 65 V8 sign models, found $($oldIds.Count)."
-foreach ($id in $oldIds) { Require ($ids.Contains($id)) "V11 is missing V8 item: $id" }
+Require ($oldIds.Count -eq 87) "Expected 87 V11 sign models, found $($oldIds.Count)."
+foreach ($id in $oldIds) { Require ($ids.Contains($id)) "V17 is missing V11 item: $id" }
 
 $tagPath = Join-Path $repo 'config\paxi\datapacks\gangs_kits\data\gangs\tags\items\neon_signs.json'
 $tag = Get-Content -LiteralPath $tagPath -Raw | ConvertFrom-Json
 Require ($tag.replace -eq $false) 'The neon tag must remain additive.'
 $tagIds = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
 foreach ($id in $tag.values) { Require ($tagIds.Add($id)) "Duplicate neon kit entry: $id" }
-Require ($tagIds.Count -eq $ids.Count) 'Neon kit tag does not contain exactly the V11 items.'
-foreach ($id in $ids) { Require ($tagIds.Contains($id)) "V11 item missing from neon kits: $id" }
+Require ($tagIds.Count -eq $oldIds.Count) 'Neon kit tag must remain unchanged.'
+foreach ($id in $oldIds) { Require ($tagIds.Contains($id)) "V11 item missing from neon kits: $id" }
 
 $overridesPath = Join-Path $repo 'config\gangshop\overrides.json'
 $overrides = Get-Content -LiteralPath $overridesPath -Raw | ConvertFrom-Json
@@ -101,7 +101,7 @@ $metadataPath = Join-Path $repo 'mods\neon-wall-wonders.pw.toml'
 $metadata = [IO.File]::ReadAllText($metadataPath)
 Require ($metadata -match '(?m)^filename = "neon-wall-wonders-gwbzt3mk\.jar"\r?$') 'Packwiz filename is not the original V11 filename.'
 Require ($metadata -match '(?m)^side = "both"\r?$') 'Neon must be installed on both sides.'
-Require ($metadata -match '(?m)^url = "https://raw\.githubusercontent\.com/moelotusdead6-spec/the-gangs-modpack/main/artifacts/neon-wall-wonders-gwbzt3mk\.jar"\r?$') 'Unexpected Packwiz download URL.'
+Require ($metadata -match '(?m)^url = "https://raw\.githubusercontent\.com/moelotusdead6-spec/the-gangs-modpack/main/artifacts/neon-17/neon-wall-wonders-gwbzt3mk\.jar"\r?$') 'Unexpected Packwiz download URL.'
 Require ($metadata -match "(?m)^hash = `"$expectedHash`"\r?$") 'Packwiz jar checksum is incorrect.'
 
 $indexPath = Join-Path $repo 'index.toml'
@@ -142,10 +142,10 @@ try {
             $stream = $entry.Open()
             try { $actual = [BitConverter]::ToString($sha256.ComputeHash($stream)).Replace('-', '').ToLowerInvariant() }
             finally { $stream.Dispose(); $sha256.Dispose() }
-            Require ($actual -ceq $expectedHash) "Release neon jar differs from V11: $prefix"
+            Require ($actual -ceq $expectedHash) "Release neon jar differs from V17: $prefix"
         }
         Require ($null -ne $fixture.GetEntry('minecraft/mods/unrelated.jar')) 'Release replacement removed an unrelated jar.'
     }
 } finally { $fixture.Dispose(); $memory.Dispose() }
 
-Write-Output 'PASS: V11 checksum and 87 models, all V8 IDs retained, kit pools, shop denies, V9-only safeguards, Packwiz hashes, and release replacement.'
+Write-Output 'PASS: V17 checksum and 98 models, V11 IDs retained, unchanged kit pool, shop denies, V9-only safeguards, Packwiz hashes, and release replacement.'

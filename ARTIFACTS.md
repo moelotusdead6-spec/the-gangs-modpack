@@ -11,6 +11,14 @@
   The installer verifies the prior applied state, backs up the old jars,
   live Gobber and shop settings and wallet, and merges only the End-tool flag.
 
+## Gang Shop GUI 12.0.0
+
+- Original, unmodified `artifacts/shop-gui-12/gang-shop-ozsoihjx.jar`; SHA-256
+  `0244c750a85396b3648ec25f6496d1b9693895a92e89bf0986a64b1a23f56261`.
+  Made by oux_y using [CreativeMode.net](https://creativemode.net);
+  [official mod page](https://creativemode.net/mod/gang-shop-ozsoihjx);
+  [CreativeMode Mods License](https://creativemode.net/mod-license).
+
 ## Gang Shop GUI (1.0.13)
 
 - `artifacts/gang-shop-ozsoihjx.jar`: SHA-256
@@ -326,7 +334,17 @@ its log confirms that the compatibility mod and GoldClaim 1.0.71 loaded.
 - Installed by the claim trust restart launcher on the next server restart. See the
   [deployment and automation limitations](docs/updates/next-restart.md).
 
-## Staged: Neon Wall Wonders 11.0.0
+## Neon Wall Wonders 17.0.0
+
+- Original, unmodified `artifacts/neon-17/neon-wall-wonders-gwbzt3mk.jar`.
+- SHA-256: `eb805fc2e5f399f12c0a0c61f5b7c30628dd591e5416c008692b5c964373c7f4`.
+- Contains the 87 previous signs and 11 new cat signs. The new signs remain
+  excluded from the shop and do not enter the existing Neon kit rewards.
+- Created by oux_y using [CreativeMode.net](https://creativemode.net);
+  [official mod page](https://creativemode.net/mod/neon-wall-wonders-gwbzt3mk);
+  [CreativeMode Mods License](https://creativemode.net/mod-license).
+
+## Neon Wall Wonders 11.0.0
 
 - Original, unmodified `artifacts/neon-wall-wonders-gwbzt3mk.jar`.
 - SHA-256: `0c9fcc4a8d8468b477f11214efdf8220bfd3e3402b7d56478caeda84efc26f29`.

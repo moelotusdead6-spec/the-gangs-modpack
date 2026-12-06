@@ -27,10 +27,9 @@ voice, so no host changes are needed; a restart launcher installs it. See
 
 ## Neon Wall Wonders
 
-Neon Wall Wonders **11.0.0** is in the client pack and installs on the server
-at the next restart. Its 87 sign models include all 65 from the previous 8.0.0
-jar. They remain excluded from the Gang Shop and are available through the
-existing neon kit pool. See [update notes](docs/updates/next-restart.md).
+Neon Wall Wonders **17.0.0** adds 11 cat signs to the 87 existing signs. The
+new signs remain excluded from the Gang Shop and are not added to the existing
+Neon kit pool. Update the client pack before joining after the server restart.
 
 Created by oux_y using [CreativeMode.net](https://creativemode.net).
 The original, unmodified `neon-wall-wonders-gwbzt3mk.jar` is provided
