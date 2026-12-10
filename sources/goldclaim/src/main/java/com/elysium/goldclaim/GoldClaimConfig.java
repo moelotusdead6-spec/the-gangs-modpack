@@ -47,6 +47,7 @@ public class GoldClaimConfig {
     public int hubTeleportZ = 0;
     public float hubTeleportYaw = -90.0f;
     public float hubTeleportPitch = 0.0f;
+    public boolean hubBorderEnabled = false;
     public boolean freezeHubFallingBlocks = true;
     public boolean freezeHubFluids = true;
     public boolean preserveUnsupportedHubBlocks = true;

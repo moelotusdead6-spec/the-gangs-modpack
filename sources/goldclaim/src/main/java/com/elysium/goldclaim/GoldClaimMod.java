@@ -362,6 +362,10 @@ implements ModInitializer {
             applyFireSpreadRule(world.getGameRules(), server);
         });
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+            this.claimManager.setRankResolver((uuid, name) -> {
+                ServerPlayerEntity player = server.getPlayerManager().getPlayer(uuid);
+                return RankService.claimRank(uuid, name, player != null && player.hasPermissionLevel(2));
+            });
             this.ensureCustomGenerators(server);
             this.rswResetService.initialize(System.currentTimeMillis());
             this.kitService.initialize(server);
@@ -713,6 +717,15 @@ implements ModInitializer {
                             .then(CommandManager.argument("player", StringArgumentType.word()).suggests(this::suggestOnlinePlayerNames)
                                 .executes(ctx -> this.requireAdminClaim(ctx.getSource()) ? this.untrustManager(ctx.getSource(), StringArgumentType.getString(ctx, "player")) : 0))));
                 dispatcher.register(root.equals("claim") ? CommandManager.literal("claim").then(admin) : admin);
+                var ranks = CommandManager.literal(root.equals("claim") ? "admin" : root);
+                for (String rank : List.of("owner", "mod", "gang", "drifter", "drifters", "moderator")) {
+                    String canonical = rank.equals("drifters") ? "drifter" : rank.equals("moderator") ? "mod" : rank;
+                    ranks.then(CommandManager.literal("trust").then(CommandManager.literal("@" + rank)
+                        .executes(ctx -> this.setAdminRankTrust(ctx.getSource(), canonical, true))));
+                    ranks.then(CommandManager.literal("untrust").then(CommandManager.literal("@" + rank)
+                        .executes(ctx -> this.setAdminRankTrust(ctx.getSource(), canonical, false))));
+                }
+                dispatcher.register(root.equals("claim") ? CommandManager.literal("claim").then(ranks) : ranks);
             }
             dispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)CommandManager.literal((String)"gcportal").then(CommandManager.literal((String)"help").executes(ctx -> this.sendPortalHelp((ServerCommandSource)ctx.getSource())))).then(CommandManager.literal((String)"add").then(CommandManager.argument((String)"id", (ArgumentType)StringArgumentType.word()).executes(ctx -> this.addClaimPortal((ServerCommandSource)ctx.getSource(), StringArgumentType.getString((CommandContext)ctx, (String)"id")))))).then(CommandManager.literal((String)"addhub").then(CommandManager.argument((String)"id", (ArgumentType)StringArgumentType.word()).executes(ctx -> this.addHubPortal((ServerCommandSource)ctx.getSource(), StringArgumentType.getString((CommandContext)ctx, (String)"id")))))).then(CommandManager.literal((String)"remove").then(CommandManager.argument((String)"id", (ArgumentType)StringArgumentType.word()).executes(ctx -> this.removeClaimPortal((ServerCommandSource)ctx.getSource(), StringArgumentType.getString((CommandContext)ctx, (String)"id")))))).then(CommandManager.literal((String)"delete").then(CommandManager.argument((String)"id", (ArgumentType)StringArgumentType.word()).executes(ctx -> this.removeClaimPortal((ServerCommandSource)ctx.getSource(), StringArgumentType.getString((CommandContext)ctx, (String)"id")))))).then(CommandManager.literal((String)"list").executes(ctx -> this.listClaimPortals((ServerCommandSource)ctx.getSource()))));
             dispatcher.register((LiteralArgumentBuilder)this.publicCommand("hub").executes(ctx -> this.teleportToHub((ServerCommandSource)ctx.getSource())));
@@ -742,6 +755,7 @@ implements ModInitializer {
             dispatcher.register((LiteralArgumentBuilder)this.publicCommand("tpdeny").executes(ctx -> this.declineTeleportRequest((ServerCommandSource)ctx.getSource())));
             dispatcher.register((LiteralArgumentBuilder)CommandManager.literal((String)"servertps").executes(ctx -> this.showTps((ServerCommandSource)ctx.getSource())));
             dispatcher.register((LiteralArgumentBuilder)this.publicCommand("feed").executes(ctx -> this.feedPlayer((ServerCommandSource)ctx.getSource())));
+            dispatcher.register(this.publicCommand("claimtool").executes(ctx -> ClaimToolState.give(ctx.getSource())));
         });
     }
 
@@ -751,7 +765,7 @@ implements ModInitializer {
 
     private void forcePublicCommandPermissions(MinecraftServer server) {
         HashMap<String, String> commandStatus = new HashMap<String, String>();
-        for (String commandName : List.of("hub", "workshop", "wild", "pvp", "rtp", "randomteleport", "sethome", "delhome", "home", "phome", "tpa", "tpahere", "tpaccept", "tpdecline", "servertps", "feed")) {
+        for (String commandName : List.of("hub", "workshop", "wild", "pvp", "rtp", "randomteleport", "sethome", "delhome", "home", "phome", "tpa", "tpahere", "tpaccept", "tpdecline", "servertps", "feed", "claimtool")) {
             CommandNode node = server.getCommandManager().getDispatcher().getRoot().getChild(commandName);
             if (node != null) {
                 this.forcePublicCommandTree(node);
@@ -801,6 +815,7 @@ implements ModInitializer {
             ServerPlayerEntity player = handler.getPlayer();
             if (player != null) {
                 rememberRswLocation(player);
+                this.playerBorderWorlds.remove(player.getUuid());
                 this.pendingHubTeleports.remove(player.getUuid());
                 this.clearTeleportRequestsForPlayer(player, server);
                 this.rememberWildLocation(player);
@@ -1135,6 +1150,9 @@ implements ModInitializer {
             this.createMultiworldIfMissing(server, RSW_THE_END_DIMENSION, "THE_END");
         }
         this.applyWorldBorder(server, PVP_DIMENSION, 1000.0);
+        if (this.config.hubBorderEnabled) {
+            this.applyHubBorder(server);
+        }
         for (String rswDim : RSW_DIMENSIONS) {
             this.applyWorldBorder(server, rswDim, rswBorder(rswDim));
             ServerWorld rswWorld = this.getWorld(server, rswDim);
@@ -1246,6 +1264,41 @@ implements ModInitializer {
 
     static double rswBorder(String dimensionId) {
         return RSW_DIMENSION.equals(dimensionId) ? RSW_OVERWORLD_BORDER : RSW_OTHER_BORDER;
+    }
+
+    private void applyHubBorder(MinecraftServer server) {
+        if (!"gangs:hub".equals(this.config.portalHubDimension)) {
+            LOGGER.error("Hub border not applied: configured hub {} is not gangs:hub", this.config.portalHubDimension);
+            return;
+        }
+        ServerWorld world = this.getWorld(server, this.config.portalHubDimension);
+        if (world == null) {
+            LOGGER.error("Hub border not applied: configured hub {} is not loaded", this.config.portalHubDimension);
+            return;
+        }
+        if (!world.getDimensionEntry().matchesKey(RegistryKey.of(RegistryKeys.DIMENSION_TYPE,
+                new Identifier("gangssnow", "hub")))) {
+            LOGGER.debug("Christmas hub border skipped: hub is not the seasonal dimension type.");
+            return;
+        }
+        for (ServerWorld other : server.getWorlds()) {
+            if (other != world && other.getWorldBorder() == world.getWorldBorder()) {
+                LOGGER.error("Hub border not applied: configured hub {} shares a border with {}",
+                    this.config.portalHubDimension, other.getRegistryKey().getValue());
+                return;
+            }
+        }
+        var border = world.getWorldBorder();
+        if (border.getCenterX() != 1.0 || border.getCenterZ() != 141.0 || border.getSize() != 400.0
+                || border.getWarningBlocks() != 0) {
+            border.setCenter(1.0, 141.0);
+            border.setSize(400.0);
+            border.setWarningBlocks(0);
+            LOGGER.info("Christmas hub border set to X=-199..201, Z=-59..341.");
+            for (ServerPlayerEntity player : world.getPlayers()) {
+                this.syncPlayerBorder(player);
+            }
+        }
     }
 
     private void applyWorldBorder(MinecraftServer server, String dimensionId, double size) {
@@ -2047,6 +2100,7 @@ implements ModInitializer {
         }
         source.sendFeedback(() -> Text.literal((String)"Admin commands: /claim admin create <x1> <z1> <x2> <z2>, /claim admin unclaim, /claim admin trust <player|uuid>, /claim admin untrust <player|uuid>"), false);
         source.sendFeedback(() -> Text.literal("While standing in an admin claim: /claim admin trustlist, /claim admin trust interact <player|all>, /claim admin untrust interact <player|all>."), false);
+        source.sendFeedback(() -> Text.literal("Offline trust accepts recorded player names or UUIDs. Rank trust: /adminclaim trust <@owner|@mod|@gang|@drifter>; /adminclaim untrust <rank> removes only that dynamic rank grant."), false);
         source.sendFeedback(() -> Text.literal((String)"Portal commands: /claim portal add <id>, /claim portal addhub <id>, /claim portal remove <id>, /claim portal list"), false);
         source.sendFeedback(() -> Text.literal((String)"Fallback roots: /adminclaim, /goldclaimadmin, /gcadmin"), false);
         return 1;
@@ -2264,6 +2318,7 @@ implements ModInitializer {
         }
         this.loadDestinationArea(targetWorld, x, z);
         player.teleport(targetWorld, x, y, z, yaw, pitch);
+        this.syncPlayerBorder(player);
         if (showTitle) {
             this.sendHubWildTitle(player, "Welcome to the Hub");
         }
@@ -2771,11 +2826,14 @@ implements ModInitializer {
         for (ClaimTrustList.Entry entry : entries) {
             source.sendFeedback(() -> Text.literal("- " + entry.display() + ": " + entry.level()), false);
         }
+        for (String rank : new java.util.TreeSet<>(claim.trustedRanks)) {
+            source.sendFeedback(() -> Text.literal("- @" + rank + ": FULL (dynamic current rank)"), false);
+        }
         if (entries.stream().anyMatch(ClaimTrustList.Entry::unresolved)) {
             source.sendFeedback(() -> Text.literal(
                 "Uncached or invalid entries are shown separately; older name entries may refer to the same player."), false);
         }
-        if (entries.isEmpty() && publicLevel == null) {
+        if (entries.isEmpty() && publicLevel == null && claim.trustedRanks.isEmpty()) {
             source.sendFeedback(() -> Text.literal("No players are trusted in this claim."), false);
         }
         return 1;
@@ -2904,6 +2962,23 @@ implements ModInitializer {
             return 0;
         }
         source.sendFeedback(() -> Text.literal((String)"Admin claim removed."), false);
+        return 1;
+    }
+
+    private int setAdminRankTrust(ServerCommandSource source, String rank, boolean enabled) throws CommandSyntaxException {
+        if (!this.requireAdminClaim(source)) return 0;
+        ServerPlayerEntity player = source.getPlayerOrThrow();
+        ClaimManager.TrustResult result = this.claimManager.setAdminRankTrustAt(
+            player.getWorld().getRegistryKey().getValue().toString(), player.getBlockX(), player.getBlockZ(),
+            rank, enabled, true);
+        if (!result.success() && result.error() != ClaimManager.TrustError.ALREADY_TRUSTED
+                && result.error() != ClaimManager.TrustError.NOT_TRUSTED) {
+            source.sendError(Text.literal("Stand in an admin claim to change rank trust."));
+            return 0;
+        }
+        source.sendFeedback(() -> Text.literal("@" + rank + " " + (enabled
+            ? "has full building and interaction access in this admin claim, following current rank membership."
+            : "rank trust removed. Individual and public grants remain unchanged.")), false);
         return 1;
     }
 
@@ -3154,10 +3229,12 @@ implements ModInitializer {
 
     private Optional<GameProfile> resolveTargetProfile(ServerCommandSource source, String input) {
         try {
-            ServerPlayerEntity player = source.getServer().getPlayerManager().getPlayer(UUID.fromString(input));
+            UUID uuid = UUID.fromString(input);
+            ServerPlayerEntity player = source.getServer().getPlayerManager().getPlayer(uuid);
             if (player != null) {
                 return Optional.of(player.getGameProfile());
             }
+            return source.getServer().getUserCache().getByUuid(uuid);
         }
         catch (IllegalArgumentException e) {
         }
@@ -3165,6 +3242,25 @@ implements ModInitializer {
             if (player.getGameProfile().getName().equalsIgnoreCase(input)) {
                 return Optional.of(player.getGameProfile());
             }
+        }
+        if (!input.matches("[A-Za-z0-9_]{1,16}")) return Optional.empty();
+        // Use recorded identities only; offline-mode lookups can invent a different UUID.
+        Path cache = Path.of("usercache.json");
+        if (!Files.exists(cache)) return Optional.empty();
+        try (var reader = Files.newBufferedReader(cache)) {
+            for (var entry : com.google.gson.JsonParser.parseReader(reader).getAsJsonArray()) {
+                var profile = entry.getAsJsonObject();
+                if (!profile.has("name") || !profile.has("uuid")) {
+                    throw new IllegalStateException("Invalid offline profile cache entry");
+                }
+                String name = profile.get("name").getAsString();
+                if (name.equalsIgnoreCase(input)) {
+                    return Optional.of(new GameProfile(UUID.fromString(profile.get("uuid").getAsString()), name));
+                }
+            }
+        } catch (IOException | IllegalArgumentException | IllegalStateException failure) {
+            LOGGER.error("Cannot resolve offline claim player from usercache.json", failure);
+            source.sendError(Text.literal("Offline player cache could not be read; see the server log."));
         }
         return Optional.empty();
     }

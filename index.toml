@@ -6,7 +6,7 @@ hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 
 [[files]]
 file = "ARTIFACTS.md"
-hash = "3c53e9959df1a67f4ea2f323f8c5afe7505bdcee101f0e95ba86e4993dfc3af0"
+hash = "2500cd3502eaff6420f488b57fc2502567cd3d007ac1dda6bb18932607df688e"
 
 [[files]]
 file = "README.md"
@@ -122,7 +122,7 @@ hash = "c613e5d46cb558a9f240b189bc341ed8a4f71c60c57b0e2013035a593b4b43df"
 
 [[files]]
 file = "config/gangshop/access.json"
-hash = "6914dcd207b6c70376e46d32b64bce5e5c6bc0116a16b1a46f2d588e36ba0aff"
+hash = "9e4a72308cbc3662395a0a935283aef514a1b3ed1ab9acbc4d0c973ce98628f9"
 
 [[files]]
 file = "config/gangshop/overrides.json"
@@ -138,7 +138,7 @@ hash = "9a49e12fd53f5b37b74c0a98d88062ad15d039cf49ca85b42369baf6cb506215"
 
 [[files]]
 file = "config/gangsplushies/rules.json"
-hash = "b7ccdb6f4fc5c7f2b53dd2e808881845b0083b74bfaea9a5983bc70bfa87a919"
+hash = "237842755cf85eb088ebaaff050558ceea6f4e081135688f351154064864f0d1"
 
 [[files]]
 file = "config/gangstrials.json"
@@ -378,6 +378,10 @@ file = "config/paxi/datapacks/gangs_fixes/data/gangs_fixes/functions/tick.mcfunc
 hash = "38b818e84c9231f4304827b4046ebb0667ab1432d5b8743f3cd4830d42dcd022"
 
 [[files]]
+file = "config/paxi/datapacks/gangs_fixes/data/gangs_fixes/recipes/cobblemon_display_case.json"
+hash = "d0020e6101ac7a3157bfd342d10716f4b1712e80f52b0b6fb0b6bfe5ec609c7b"
+
+[[files]]
 file = "config/paxi/datapacks/gangs_fixes/data/gobber2/tags/items/ring_repair_blacklist.json"
 hash = "6d5ee53c2f8d24f4d65aa11f476c8fcf483042b3ef367dea370f1925a0813ad8"
 
@@ -535,7 +539,7 @@ hash = "1b36be33c8276868a8754e394d3b10dacfd18839923a84da20afded95195fe16"
 
 [[files]]
 file = "config/paxi/datapacks/gangs_kits/data/gangs/loot_tables/events/reward.json"
-hash = "b04611a3e977393e504b7ac14fa41869103d2299fa041f0658b10504d73465eb"
+hash = "1f0c2fc3f288dfc754ca67ec3bc28b6f08cb07835494c63f162cdf21dabd4de3"
 
 [[files]]
 file = "config/paxi/datapacks/gangs_kits/data/gangs/loot_tables/kits/monthly.json"
@@ -871,7 +875,7 @@ hash = "d022c03cd1366878024d932aca7e3eda35a9f19e87bac7fc11bf8e1521d36ac7"
 
 [[files]]
 file = "index.html"
-hash = "8510cc1bad36b4fcd5b2113f3b1a6abd5236339b26f232970b0b19fe25debb6c"
+hash = "7648eafd83183f0253d9b7fd1e40e6c48af05f59db5880c06d6c157a558cf893"
 
 [[files]]
 file = "mods/.gitkeep"
@@ -1674,7 +1678,7 @@ metafile = true
 
 [[files]]
 file = "mods/gangscosmetics-direct.pw.toml"
-hash = "1159eeb7d3c9a50c072012c6ded16d1cf69a4efcacf1194398dd1a5eef6740cc"
+hash = "97b8d1846dc271347f5eeb891924997d7dd520fc3edfa872395cf5ae80693949"
 metafile = true
 
 [[files]]
@@ -1714,7 +1718,7 @@ metafile = true
 
 [[files]]
 file = "mods/goldclaim-direct.pw.toml"
-hash = "caf00881d399d6cb30d8cad8f4561126d9354d4ed29e20c2d4f430ccbec903d4"
+hash = "9fd701c142123fa7efb9b8a672649c5e68620f0122b562fa9c3b3793c7fd27ea"
 metafile = true
 
 [[files]]
@@ -2265,6 +2269,11 @@ metafile = true
 [[files]]
 file = "mods/retired-gangscosmetics-2-0-0.pw.toml"
 hash = "e87a3b9d15ecfac4cc239e6ec86feec2532a1195814437ab1d442d3c6347f713"
+metafile = true
+
+[[files]]
+file = "mods/retired-gangscosmetics-2-0-2.pw.toml"
+hash = "1b673d801b20bb9d2d118cafcf7c02a4e296b5f96b4da81940d5768d55bc6f0b"
 metafile = true
 
 [[files]]

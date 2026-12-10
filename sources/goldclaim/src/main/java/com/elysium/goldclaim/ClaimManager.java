@@ -43,6 +43,7 @@ public class ClaimManager {
     private final GoldClaimConfig config;
     private final List<Claim> claims = new ArrayList<Claim>();
     private Runnable changeListener = () -> {};
+    private java.util.function.BiFunction<UUID, String, String> rankResolver = (uuid, name) -> null;
 
     public ClaimManager(Path claimsPath, GoldClaimConfig config) {
         this.claimsPath = claimsPath;
@@ -308,6 +309,31 @@ public class ClaimManager {
         return TrustResult.ok();
     }
 
+    public synchronized void setRankResolver(java.util.function.BiFunction<UUID, String, String> resolver) {
+        this.rankResolver = java.util.Objects.requireNonNull(resolver);
+    }
+
+    public synchronized TrustResult setAdminRankTrustAt(String dimension, int x, int z,
+                                                       String rank, boolean enabled, boolean admin) {
+        if (!admin) return TrustResult.fail(TrustError.NOT_ALLOWED);
+        if (!java.util.Set.of("owner", "mod", "gang", "drifter").contains(rank)) {
+            throw new IllegalArgumentException("Unknown claim rank: " + rank);
+        }
+        Optional<Claim> claimOpt = this.getClaimAt(dimension, x, z);
+        if (claimOpt.isEmpty()) return TrustResult.fail(TrustError.NOT_FOUND);
+        Claim claim = claimOpt.get();
+        if (!claim.adminClaim) return TrustResult.fail(TrustError.NOT_ALLOWED);
+        boolean changed = enabled ? claim.trustedRanks.add(rank) : claim.trustedRanks.remove(rank);
+        if (!changed) return TrustResult.fail(enabled ? TrustError.ALREADY_TRUSTED : TrustError.NOT_TRUSTED);
+        this.save();
+        return TrustResult.ok();
+    }
+
+    private boolean hasRankTrust(Claim claim, UUID playerUuid, String playerName) {
+        return claim.adminClaim && !claim.trustedRanks.isEmpty()
+            && claim.trustedRanks.contains(this.rankResolver.apply(playerUuid, playerName));
+    }
+
     public synchronized boolean canModify(UUID playerUuid, String playerName, boolean isOp, String dimension, int x, int z) {
         Optional<Claim> claimOpt = this.getClaimAt(dimension, x, z);
         if (claimOpt.isEmpty()) {
@@ -323,6 +349,9 @@ public class ClaimManager {
         if (claim.isTrustedName(playerName)) {
             return true;
         }
+        if (this.hasRankTrust(claim, playerUuid, playerName)) {
+            return true;
+        }
         return this.config.allowOpsBypass && isOp;
     }
 
@@ -336,7 +365,8 @@ public class ClaimManager {
             return true;
         }
         if (claim.isTrusted(playerUuid) || claim.isTrustedName(playerName)
-                || claim.canInteract(playerUuid) || claim.canInteractName(playerName)) {
+                || claim.canInteract(playerUuid) || claim.canInteractName(playerName)
+                || this.hasRankTrust(claim, playerUuid, playerName)) {
             return true;
         }
         return this.config.allowOpsBypass && isOp;

@@ -83,6 +83,30 @@ public class ClaimPermissionsTest {
             net.minecraft.util.math.Direction.EAST, false, true).success());
     }
 
+    @Test
+    public void rankTrustFollowsMembershipAndPersistsWithoutGrantingManagement() {
+        ClaimManager claims = manager(100);
+        String dimension = "minecraft:overworld";
+        UUID player = UUID.randomUUID();
+        java.util.concurrent.atomic.AtomicReference<String> rank = new java.util.concurrent.atomic.AtomicReference<>("gang");
+        claims.setRankResolver((uuid, name) -> rank.get());
+        assertTrue(claims.createAdminClaim(dimension, 0, 9, 0, 9).success());
+        assertFalse(claims.setAdminRankTrustAt(dimension, 1, 1, "gang", true, false).success());
+        assertTrue(claims.setAdminRankTrustAt(dimension, 1, 1, "gang", true, true).success());
+        assertTrue(claims.canModify(player, "FutureMember", false, dimension, 1, 1));
+        assertTrue(claims.canInteract(player, "FutureMember", false, dimension, 1, 1));
+        assertFalse(claims.trustPlayerAt(player, UUID.randomUUID(), "Other", dimension, 1, 1, true, false).success());
+        rank.set("drifter");
+        assertFalse(claims.canModify(player, "FutureMember", false, dimension, 1, 1));
+        ClaimManager reloaded = manager(100);
+        reloaded.setRankResolver((uuid, name) -> "gang");
+        assertTrue(reloaded.canModify(player, "NewMember", false, dimension, 1, 1));
+        assertTrue(reloaded.setAdminRankTrustAt(dimension, 1, 1, "gang", false, true).success());
+        assertFalse(reloaded.canInteract(player, "NewMember", false, dimension, 1, 1));
+        assertTrue(reloaded.createClaim(player, "Owner", dimension, 20, 24, 20, 24).success());
+        assertFalse(reloaded.setAdminRankTrustAt(dimension, 21, 21, "gang", true, true).success());
+    }
+
     private ClaimManager manager(int maximum) {
         GoldClaimConfig config = new GoldClaimConfig();
         config.minimumClaimWidth = 1;

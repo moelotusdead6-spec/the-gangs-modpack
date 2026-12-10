@@ -13,7 +13,7 @@ final class NeonChestLootSmokeTest {
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             var gson = LootGsons.getTableGsonBuilder().create();
             String namespace = "neon-wall-wonders-gwbzt3mk:";
-            for (String item : new String[] {"neon_energy_sabers", "neon_teddy_bear"}) {
+            for (String item : new String[] {"neon_dragon_frost", "neon_capture_orb"}) {
                 require(Registries.ITEM.containsId(new Identifier(namespace + item)), "Missing actual neon item: " + item);
             }
             for (String name : new String[] {"desert_pyramid", "end_city_treasure", "village/village_armorer"}) {
@@ -26,8 +26,8 @@ final class NeonChestLootSmokeTest {
                     var matches = new java.util.ArrayList<com.google.gson.JsonObject>();
                     for (var value : entries) {
                         var entry = value.getAsJsonObject();
-                        if (entry.has("name") && (entry.get("name").getAsString().equals(namespace + "neon_energy_sabers")
-                                || entry.get("name").getAsString().equals(namespace + "neon_teddy_bear"))) matches.add(entry);
+                        if (entry.has("name") && (entry.get("name").getAsString().equals(namespace + "neon_dragon_frost")
+                                || entry.get("name").getAsString().equals(namespace + "neon_capture_orb"))) matches.add(entry);
                     }
                     if (matches.isEmpty()) continue;
                     require(matches.size() == 1 && entries.size() == 1, "Neon rewards share a weighted pool");
@@ -44,7 +44,7 @@ final class NeonChestLootSmokeTest {
             }
             try {
                 Files.writeString(Path.of("neon-chest-smoke-passed.txt"),
-                    "PASS: actual Neon Energy Sabers/Teddy Bear registry IDs; three loaded chest tables; two independent "
+                    "PASS: actual Frost Dragon/Capture Orb registry IDs; three loaded chest tables; two independent "
                     + "single-item, single-roll pools at exactly 0.25% each.\n");
             } catch (java.io.IOException failure) {
                 throw new IllegalStateException("Cannot record neon smoke result", failure);

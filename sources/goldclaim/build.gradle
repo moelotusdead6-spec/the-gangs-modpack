@@ -147,7 +147,7 @@ loom {
 			server()
 			name 'Isolated GoldClaim policy smoke test'
 			source sourceSets.testmod
-			runDir '../../tmp/goldclaim-policy-smoke'
+			runDir project.findProperty('policySmokeDir') ?: '../../tmp/goldclaim-policy-smoke'
 			vmArg '-Xmx2G'
 			vmArg '-XX:ActiveProcessorCount=4'
 			programArg 'nogui'

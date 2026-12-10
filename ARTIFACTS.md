@@ -1,5 +1,26 @@
 # Published Artifacts
 
+## Armour visibility, claim tools and bundled event rewards (v1.1.38)
+
+- `artifacts/gangscosmetics-2.0.3.jar`: SHA-256
+  `2c11659fed34131e428998cd641d8f9dbfdc8cfbde28c2346bde79cc942fc4af`.
+  Production 2.0.2 plus saved armour visibility controls and dedicated sync.
+  Existing cosmetic rendering, ownership, previews and assets are unchanged.
+  This does not include the separate 2.1.0-test admin catalog.
+- `artifacts/gangscosmetics-2.0.3-sources.jar` contains the exact production
+  source snapshot. The ongoing cosmetics project remains `gangs-morecosmetics`;
+  its test branch also has these visibility changes.
+- `artifacts/goldclaim-1.0.87.jar`: SHA-256
+  `ea97a78f0b0aa63b6d56d0f83cbd37a517b6b83b77cb9c20364e740c1fafd5be`.
+  Adds `/claimtool`, recorded offline identity lookup and dynamic admin rank
+  trust, and carries the pending 35-Gem `EVENT` grants.
+- `artifacts/gangs-armor-claims-restart-1.0.1.jar`: SHA-256
+  `904cf3e662bbd7d64970c513901d89aa51dc12733195a3bf7829537133abb03c`.
+  Installs both mods with exact backups, applies the pending event/plushie/shop
+  chain's compatible steps, and starts the pinned Fabric launcher directly.
+  Includes the required `event_large` plushie pool and large-model override.
+  Requires the already-staged predecessor launchers and Neon/shop payload files.
+
 ## Gobber, neon and Gang Shop update
 
 - `artifacts/goldclaim-1.0.79.jar`: SHA-256

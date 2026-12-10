@@ -41,6 +41,8 @@ public final class KitService {
     private static final String[] TABLES = {"weekly_1", "weekly_2", "weekly_3", "monthly"};
     static final Identifier EVENT_TABLE = new Identifier("gangs", "events/reward");
     static final String[] EVENT_COLLECTIONS = {"event_bow_staff", "event_trinket_gem_totem"};
+    private static final int EVENT_GEMS = 35;
+    private static final String EVENT_GEM_REASON = "EVENT";
     // Fresh OS-backed seed per roll so no two players (or reloads) ever share a world-seeded loot sequence.
     private static final SecureRandom RANDOM = new SecureRandom();
     private final Map<UUID, Integer> permissionStates = new HashMap<>();
@@ -273,11 +275,29 @@ public final class KitService {
                 source.sendError(Text.literal("[Event] Reward could not be generated for " + name + " (see server log)."));
                 continue;
             }
+            int gemGrant;
+            try {
+                gemGrant = source.getServer().getCommandManager().executeWithPrefix(
+                    source.getServer().getCommandSource().withSilent(),
+                    "ganggems grant @a[name=" + name + ",limit=1] " + EVENT_GEMS + " " + EVENT_GEM_REASON);
+            } catch (RuntimeException failure) {
+                LOGGER.error("Event Gems could not be granted to {}; no items were given.", name, failure);
+                player.sendMessage(Text.literal("[Event] Your reward could not be granted; please notify an admin."), false);
+                source.sendError(Text.literal("[Event] Gems could not be granted to " + name + " (see server log)."));
+                continue;
+            }
+            if (gemGrant <= 0) {
+                LOGGER.error("Event Gems could not be granted to {}; no items were given.", name);
+                player.sendMessage(Text.literal("[Event] Your reward could not be granted; please notify an admin."), false);
+                source.sendError(Text.literal("[Event] Gems could not be granted to " + name + " (see server log)."));
+                continue;
+            }
             for (ItemStack reward : rewards) {
                 player.getInventory().offerOrDrop(reward.copy());
             }
             player.currentScreenHandler.sendContentUpdates();
-            player.sendMessage(Text.literal("[Event] You received an event reward! Check your inventory."), false);
+            player.sendMessage(Text.literal("[Event] You received " + EVENT_GEMS
+                + " Gems and event loot! Check your inventory."), false);
             LOGGER.info("Event reward for {}: {}", name, rewards);
             given++;
         }

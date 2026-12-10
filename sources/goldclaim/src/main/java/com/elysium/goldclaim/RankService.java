@@ -111,6 +111,29 @@ final class RankService {
         return migrated;
     }
 
+    static Rank currentRank(java.util.UUID uuid, String name, boolean operator) {
+        User user = permissions == null ? null : permissions.getUserManager().getUser(uuid);
+        Set<String> groups = new java.util.HashSet<>();
+        if (user != null) {
+            groups.add(user.getPrimaryGroup());
+            for (Group group : user.getInheritedGroups(user.getQueryOptions())) groups.add(group.getName());
+        }
+        Rank rank = rank(name, groups.contains("owner"),
+            groups.contains("mod") || groups.contains("moderator") || operator);
+        return rank == Rank.DRIFTERS && groups.contains("gang") ? Rank.GANG : rank;
+    }
+
+    static String claimRank(java.util.UUID uuid, String name, boolean operator) {
+        if (name == null || name.isBlank()) return null;
+        if (permissions == null || permissions.getUserManager().getUser(uuid) == null) return null;
+        return switch (currentRank(uuid, name, operator)) {
+            case OWNER -> "owner";
+            case MOD -> "mod";
+            case GANG -> "gang";
+            case DRIFTERS -> "drifter";
+        };
+    }
+
     static void apply(ServerPlayerEntity player, MinecraftServer server) {
         User user = permissions == null ? null : permissions.getUserManager().getUser(player.getUuid());
         Set<String> groups = new java.util.HashSet<>();
@@ -123,8 +146,7 @@ final class RankService {
                 });
             }
         }
-        Rank rank = rank(player.getGameProfile().getName(), groups.contains("owner"),
-            groups.contains("mod") || groups.contains("moderator") || player.hasPermissionLevel(2));
+        Rank rank = currentRank(player.getUuid(), player.getGameProfile().getName(), player.hasPermissionLevel(2));
         // Oux Badges re-checks every 5 seconds; refresh now so a new or changed rank shows immediately.
         if (user != null && grantBadge(user, rank)) refreshBadge(player);
     }

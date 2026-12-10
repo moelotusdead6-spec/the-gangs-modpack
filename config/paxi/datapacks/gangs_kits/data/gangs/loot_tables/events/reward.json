@@ -95,11 +95,17 @@
       ]
     },
     {
-      "rolls": 1,
+      "rolls": 3,
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:wither_skeleton_skull"
+          "name": "gangsplushies:plushie",
+          "functions": [
+            {
+              "function": "gangsplushies:roll_plushie",
+              "pool": "rsw_chests"
+            }
+          ]
         }
       ]
     },
@@ -170,7 +176,17 @@
       "entries": [
         {"type": "minecraft:item", "name": "gangshats:sword_skymeteor"},
         {"type": "minecraft:item", "name": "gangshats:sword_tree"},
-        {"type": "minecraft:item", "name": "gangshats:sword_vine"}
+        {"type": "minecraft:item", "name": "gangshats:sword_vine"},
+        {
+          "type": "minecraft:item",
+          "name": "gangsplushies:plushie",
+          "functions": [
+            {
+              "function": "gangsplushies:roll_plushie",
+              "pool": "event_large"
+            }
+          ]
+        }
       ]
     },
     {

@@ -9,7 +9,7 @@
   "rarityWeights": {"ordinary": 95, "shiny": 4, "legendary": 0.9, "shiny_legendary": 0.1},
   "pools": {
     "rsw_chests": {
-      "chance": 0.005,
+      "chance": 0.01,
       "lootTables": ["*:chests/*", "!minecraft:chests/trial_chambers/*"],
       "dimensions": ["multiworld:rsw", "multiworld:rsw_nether", "multiworld:rsw_the_end"]
     },
@@ -24,8 +24,18 @@
       "lootTables": ["minecraft:chests/trial_chambers/reward_ominous"],
       "finish": "ominous",
       "includeAll": true
+    },
+    "event_large": {
+      "chance": 0,
+      "lootTables": ["gangs:events/reward"]
     }
   },
   "defaultPools": ["rsw_chests"],
-  "overrides": []
+  "overrides": [
+    {
+      "match": "label:large",
+      "pools": ["event_large"],
+      "obtainable": true
+    }
+  ]
 }

@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
@@ -58,7 +58,14 @@ final class ClaimPermissionsSmokeTest {
         FluidStorage.SIDED.registerForBlocks((world, pos, state, blockEntity, side) ->
             side == Direction.UP ? Storage.empty() : null, fluidMachine);
 
-        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+        boolean[] verified = {false};
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (verified[0] || server.getTicks() < 40) return;
+            if (!RankService.ready()) {
+                require(server.getTicks() < 1200, "rank migration must finish before testing dynamic trust");
+                return;
+            }
+            verified[0] = true;
             verify(server, itemMachine, fluidMachine);
             try {
                 Files.writeString(Path.of("policy-smoke-passed.txt"),
@@ -300,6 +307,50 @@ final class ClaimPermissionsSmokeTest {
         } finally {
             server.getPlayerManager().getPlayerList().remove(visitor);
         }
+        server.getUserCache().add(visitor.getGameProfile());
+        server.getUserCache().save();
+        executeAsAdmin(server, owner, "adminclaim trust VisitorFix", 1);
+        require(claims.canModify(visitor.getUuid(), "VisitorFix", false, dimension, 401, 401),
+            "offline recorded names must receive full trust with their real UUID");
+        executeAsAdmin(server, owner, "adminclaim untrust " + visitor.getUuid(), 1);
+        require(!claims.canModify(visitor.getUuid(), "VisitorFix", false, dimension, 401, 401),
+            "offline UUID removal must revoke the recorded name and UUID grants");
+        executeAsAdmin(server, owner, "adminclaim trust UnknownOffline", 0);
+        execute(server, guest, "adminclaim trust @gang", 0);
+        executeAsAdmin(server, owner, "adminclaim trust @gang", 1);
+        require(claims.getClaimAt(dimension, 401, 401).orElseThrow().trustedRanks.contains("gang"),
+            "literal rank targets containing @ must be accepted by Brigadier");
+        executeAsAdmin(server, owner, "adminclaim untrust @gang", 1);
+        var permissions = net.luckperms.api.LuckPermsProvider.get();
+        permissions.getGroupManager().createAndLoadGroup("gang").join();
+        var rankUser = permissions.getUserManager().loadUser(guest.getUuid(), "GuestFix").join();
+        executeAsAdmin(server, owner, "adminclaim trust @drifters", 1);
+        require(claims.canModify(guest.getUuid(), "GuestFix", false, dimension, 401, 401),
+            "a future current Drifter must receive dynamic rank access");
+        var gangMembership = net.luckperms.api.node.types.InheritanceNode.builder("gang").build();
+        rankUser.data().add(gangMembership);
+        require(!claims.canModify(guest.getUuid(), "GuestFix", false, dimension, 401, 401),
+            "rank promotion must immediately stop a Drifter-only grant");
+        rankUser.data().remove(gangMembership);
+        executeAsAdmin(server, owner, "adminclaim untrust @drifter", 1);
+        require(!claims.canModify(guest.getUuid(), "GuestFix", false, dimension, 401, 401),
+            "rank removal must revoke dynamic access");
+        guest.getInventory().clear();
+        var source = guest.getCommandSource();
+        require(ClaimToolState.give(source, 1_000L) == 1, "claimtool must give a shovel");
+        require(guest.getInventory().getStack(0).isOf(Items.GOLDEN_SHOVEL)
+                && guest.getInventory().getStack(0).getName().getString().equals("Claim tool"),
+            "claimtool must be a golden shovel named exactly Claim tool");
+        require(ClaimToolState.give(source, 600_999L) == 0, "claimtool must reject before ten minutes");
+        require(ClaimToolState.give(source, 601_000L) == 1, "claimtool must unlock at exactly ten minutes");
+        guest.getInventory().clear();
+        for (int index = 0; index < 36; index++) guest.getInventory().setStack(index, new ItemStack(Items.STONE, 64));
+        require(ClaimToolState.give(source, 1_201_000L) == 0, "full inventory must reject claimtool");
+        guest.getInventory().setStack(0, ItemStack.EMPTY);
+        require(ClaimToolState.give(source, 1_201_000L) == 1, "failed delivery must not consume cooldown");
+        guest.getInventory().clear();
+        execute(server, guest, "claimtool", 1);
+        execute(server, guest, "claimtool", 0);
         claims.removeAdminClaimAt(dimension, 400, 400);
 
         visitor.refreshPositionAndAngles(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);

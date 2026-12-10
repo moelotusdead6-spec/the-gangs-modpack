@@ -1,5 +1,32 @@
 # Updating The Gangs Modpack
 
+## Armour visibility and claim tools (v1.1.38)
+
+Close Minecraft and press Play in your existing auto-updating Prism instance.
+Gangs Cosmetics 2.0.3 adds **Armour** to `/cosmetics`, with separate hide
+switches for helmets, chestplates, leggings and boots, plus **Hide All**.
+Switches affect your armour's appearance to yourself and other updated
+clients, including the wardrobe preview. They do not remove equipment or
+change protection, durability, enchantments or cosmetic selections. Turning
+a switch off shows that slot again, subject to existing cosmetic overlays.
+Choices survive reconnects, dimension changes and server restarts.
+
+The next server restart also enables `/claimtool`: one golden shovel named
+**Claim tool**, once every ten real-time minutes per player UUID. The
+cooldown survives reconnects and restarts; a full inventory does not consume it.
+
+Admins standing in an admin claim can trust recorded offline player names
+or UUIDs. `/adminclaim trust @owner`, `@mod`, `@gang`, or `@drifter` grants
+full building/interaction access to that current rank, including future
+members. `@moderator` and `@drifters` are aliases. Use the corresponding
+`untrust` command to remove a rank grant. Individual/public grants are
+independent, and rank trust never grants admin-claim management permission.
+`/adminclaim trustlist` shows rank grants. Existing admin command aliases
+also work. Unrecorded names/UUIDs are rejected, not assigned invented identities.
+
+The pending event plushie loot and 35-Gem `EVENT` grants are included in the
+same restart. See [restart details](next-restart.md). Do not use `/reload`.
+
 ## Furniture texture cache (v1.1.36)
 
 The client display companion increases the Immersive Furniture baked texture

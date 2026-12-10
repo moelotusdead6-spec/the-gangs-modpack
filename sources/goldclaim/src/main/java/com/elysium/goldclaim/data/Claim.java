@@ -19,6 +19,7 @@ public class Claim {
     public int maxZ;
     public Set<String> trustedPlayers = new HashSet<String>();
     public Set<String> trustedPlayerNames = new HashSet<String>();
+    public Set<String> trustedRanks = new HashSet<String>();
     public Set<String> interactPlayers = new HashSet<String>();
     public Set<String> interactPlayerNames = new HashSet<String>();
     public Set<String> managerPlayers = new HashSet<String>();

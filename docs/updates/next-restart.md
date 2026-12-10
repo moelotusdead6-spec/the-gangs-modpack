@@ -1,3 +1,60 @@
+# Armour, claims and event bundle staged (2026-12-10)
+
+`gangs-armor-claims-restart-1.0.1.jar` is uploaded to the server root and
+selected as `SERVER_JARFILE`; the saved value was verified after a page reload.
+It bundles Gangs Cosmetics 2.0.3 and GoldClaim 1.0.87 with the pending
+event loot update and retains the compatible plushie/shop, display-case
+and collision install steps. It verifies the completed GoldClaim 1.0.85
+baseline and its predecessor hashes, then starts Fabric directly; replaying
+the older launcher mains would reject or reinstall the replaced GoldClaim.
+Exact original mod jars are backed up under `backups/armor-claims-1.0.1/`.
+Do not remove the existing predecessor jars or staged Neon/shop payloads.
+
+Included features:
+
+- `/cosmetics` **Armour** switches: hide helmet, chestplate, leggings, boots,
+  or all armour. Saved server-side and synced to every updated client.
+  Real equipment, protection, enchantments, durability and cosmetics remain.
+  Head-slot items and elytra visuals are covered too. Clients need 2.0.3;
+  older clients cannot honor the new visibility channel.
+- `/claimtool`: golden shovel named exactly `Claim tool`, ten-minute
+  UUID-based cooldown persisted in overworld data. Full inventory is an
+  explicit failure and consumes no cooldown.
+- Admin claims accept recorded offline names/UUIDs. Dynamic rank targets
+  `@owner`, `@mod`, `@gang`, `@drifter` (also `@moderator`, `@drifters`)
+  grant full building/interaction access, not claim management.
+  Rank changes take effect immediately; removing a rank grant leaves
+  individual/public trust unchanged. Missing rank data fails closed.
+- Pending event table: three independently rolled Pokemon plushies and
+  the large-plushie bonus option, plus 35 audited Gems per successful
+  `/gangskit event` reward. Failed Gem grants still withhold items.
+  This bundle also installs the required `event_large` pool and large-model
+  override in plushie rules, after the predecessor's 1% chest-chance update.
+  The rules have a separate verified backup and replay/conflict checks;
+  the older event-only launcher did not include this dependency.
+
+Validation: focused claim/cooldown/trust-list unit tests; a real Fabric
+claim smoke test covering offline commands, dynamic promotion/revocation,
+normal-player command access, exact 600,000 ms cooldown boundary and full
+inventory; cosmetics save/restore tests and client mixin compilation.
+The production cosmetics jar diff is limited to visibility classes,
+wardrobe controls and their metadata/refmap. The separate 2.1.0-test admin
+catalog is not shipped. The complete pending-chain fixture passes twice
+without downgrading GoldClaim; mod tests cover locks, competing IDs,
+cross-mod preflight, exact backups, replay and later-file conflicts.
+The isolated claim test passed; its shutdown logged a missing CorgiLib
+NightConfig fixture dependency, unrelated to the tested commands.
+
+Local launcher SHA-256:
+`904cf3e662bbd7d64970c513901d89aa51dc12733195a3bf7829537133abb03c`.
+Direct binary download of the earlier 1.0.0 upload failed,
+and the panel text-content endpoint re-encodes binary bytes, so its
+response cannot independently verify the hosted jar checksum.
+No live mod files were replaced and no restart or `/reload` was issued.
+The panel lists the final 1.0.1 upload at 1.87 MiB.
+Packwiz refresh and index/Git-clean hash validation passed.
+Two-client visual armour testing has not been performed.
+
 # Gobber, neon and Gang Shop update
 
 Published and armed for the next owner-controlled restart. GitHub Pages
