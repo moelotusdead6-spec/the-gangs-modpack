@@ -6,7 +6,7 @@ hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 
 [[files]]
 file = "ARTIFACTS.md"
-hash = "2500cd3502eaff6420f488b57fc2502567cd3d007ac1dda6bb18932607df688e"
+hash = "5833f1ed284f716d6589bcfecdf8f717afd6418c261ebb4c049419abfe74d42b"
 
 [[files]]
 file = "README.md"
@@ -875,7 +875,7 @@ hash = "d022c03cd1366878024d932aca7e3eda35a9f19e87bac7fc11bf8e1521d36ac7"
 
 [[files]]
 file = "index.html"
-hash = "7648eafd83183f0253d9b7fd1e40e6c48af05f59db5880c06d6c157a558cf893"
+hash = "6ac402741f912fbe2b240456dfd1b1e94265d713d3863cc37ddb25bd626d905e"
 
 [[files]]
 file = "mods/.gitkeep"
@@ -1693,7 +1693,7 @@ metafile = true
 
 [[files]]
 file = "mods/gangsmounts-direct.pw.toml"
-hash = "ee5252bc13f91f47536b021e097d8711571ee3a623cd87f9b2e0b073e81d4acc"
+hash = "e0fff6ad3e583ffa2b7fec7d668bd45421088020399808787657f6036803635d"
 metafile = true
 
 [[files]]
@@ -2304,6 +2304,11 @@ metafile = true
 [[files]]
 file = "mods/retired-gangshop-1-0-7.pw.toml"
 hash = "1cbc824fab3296591a2c08465aacfdaaf6778355baa51d7cb0c917f68a91c236"
+metafile = true
+
+[[files]]
+file = "mods/retired-gangsmounts-1-0-3.pw.toml"
+hash = "34783025c4f5ddf8299914ae1548a2bde35e7095ca71d91f671bb5658e14c41f"
 metafile = true
 
 [[files]]

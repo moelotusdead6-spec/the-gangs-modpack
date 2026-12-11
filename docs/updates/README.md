@@ -1,5 +1,13 @@
 # Updating The Gangs Modpack
 
+## Mounts compatibility recovery (v1.1.39)
+
+Close Minecraft and press Play again in your auto-updating Prism instance.
+Mounts 1.0.4 fixes its exact Cosmetics 2.0.2 dependency pin, which blocked
+startup with the armour visibility update's Cosmetics 2.0.3. Mount code,
+assets and saved state are unchanged. The server recovery retains all
+armour, claims and event changes from v1.1.38.
+
 ## Armour visibility and claim tools (v1.1.38)
 
 Close Minecraft and press Play in your existing auto-updating Prism instance.

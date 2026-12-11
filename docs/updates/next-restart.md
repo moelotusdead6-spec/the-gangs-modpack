@@ -1,4 +1,30 @@
-# Armour, claims and event bundle staged (2026-12-10)
+# Armour bundle Mounts compatibility recovery (2026-12-10)
+
+The first bundle boot reached Fabric but failed dependency resolution:
+Mounts 1.0.3 requires Cosmetics exactly 2.0.2, whereas the bundle installs 2.0.3.
+`gangs-armor-mounts-compat-restart-1.0.0.jar` is uploaded to the server root.
+It installs metadata-only Mounts 1.0.4, then hands off to the hash-pinned
+armour/claims/event 1.0.1 launcher. Already-applied mod and configuration
+journals are replayed without reverting GoldClaim 1.0.87 or Cosmetics 2.0.3.
+The exact Mounts 1.0.3 backup is saved under
+`backups/armor-claims-1.0.1/gangsmounts/`.
+
+Mounts accepts Cosmetics 2.0.2 or 2.0.3, not experimental 2.1.0.
+Tests use the production Fabric 0.19.3 metadata parser to reproduce the
+old rejection and verify the new dependency; every non-metadata jar entry
+is byte-identical. Installer tests cover locking, corrupt payloads,
+duplicate mod IDs, backups, replay, subsequent edits and preservation
+of the upgraded armour/claims mods. Client pack version is now 1.1.39.
+
+Local recovery launcher SHA-256:
+`03da44d54fea012d45e374de03de3ca28395edd5cda9638fdc5364a33dfb7d58`.
+The panel lists the upload at 49.95 KiB; hosted binary checksum readback
+has not been performed. The recovery startup selection persisted after
+a page reload. One start was requested after fixing the identified cause.
+The live Minecraft status protocol then returned version 1.20.1 and
+0/40 players, confirming the recovered server is responsive.
+
+# Armour, claims and event bundle staged (2026-12-10; superseded by recovery above)
 
 `gangs-armor-claims-restart-1.0.1.jar` is uploaded to the server root and
 selected as `SERVER_JARFILE`; the saved value was verified after a page reload.

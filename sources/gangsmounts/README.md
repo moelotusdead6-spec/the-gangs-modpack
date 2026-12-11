@@ -2,8 +2,11 @@
 
 Mount integration for the existing Gangs Cosmetics wardrobe.
 
-This addon requires the **unmodified live Gangs Cosmetics 2.0.2 jar**. The build
-checks its SHA-256 against the production manifest. It does not replace or bundle
+Mounts 1.0.4 accepts **Gangs Cosmetics 2.0.2 or 2.0.3**. Its code and assets
+are unchanged from 1.0.3; the exact 2.0.2 dependency pin caused the armour
+visibility bundle to fail Fabric dependency resolution. Experimental 2.1.0 is
+not supported. The build still compiles against the unmodified production
+2.0.2 jar and checks its SHA-256. It does not replace or bundle
 that jar, its wardrobe, its existing halos/weapons/head/body/wings categories, or
 its models. A single Mounts category, using the native animal paw icon rather
 than the Wings icon, is inserted before Settings.
@@ -25,7 +28,7 @@ Update this addon on the client before using the new server variant catalog.
 
 ## Test instance
 
-Use Fabric 1.20.1 / Java 17 with Gangs Cosmetics 2.0.2, Mythic Mounts Fabric 7.2,
+Use Fabric 1.20.1 / Java 17 with Gangs Cosmetics 2.0.2 or 2.0.3, Mythic Mounts Fabric 7.2,
 GeckoLib 4.8.4, Patchouli 85, Fabric API, and this addon on both sides. Do not
 install retired Gangs Hats or experimental Gangs Cosmetics 2.1.0 alongside it.
 

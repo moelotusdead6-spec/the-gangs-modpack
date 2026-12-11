@@ -1,5 +1,18 @@
 # Published Artifacts
 
+## Armour bundle Mounts compatibility recovery (v1.1.39)
+
+- `artifacts/gangsmounts-1.0.4.jar`: SHA-256
+  `b573071100667854d255558d935580f7fbf768a94525c46625218404b36a76ea`.
+  Only `fabric.mod.json` differs from 1.0.3. Supports Cosmetics 2.0.2 and
+  2.0.3 explicitly; no mount code, mixins or assets changed.
+- `artifacts/gangs-armor-mounts-compat-restart-1.0.0.jar`: SHA-256
+  `03da44d54fea012d45e374de03de3ca28395edd5cda9638fdc5364a33dfb7d58`.
+  Installs Mounts 1.0.4 with an exact 1.0.3 backup, then hands off to the
+  hash-pinned armour/claims/event 1.0.1 launcher without downgrading its mods.
+  Actual Fabric Loader metadata parsing reproduces the old rejection and
+  verifies both supported versions while rejecting 2.0.1 and 2.1.0.
+
 ## Armour visibility, claim tools and bundled event rewards (v1.1.38)
 
 - `artifacts/gangscosmetics-2.0.3.jar`: SHA-256
