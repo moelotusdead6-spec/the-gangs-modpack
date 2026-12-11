@@ -1,8 +1,8 @@
 name = "Gangs Cosmetics"
-filename = "gangscosmetics-2.0.3.jar"
+filename = "gangscosmetics-2.0.4.jar"
 side = "both"
 
 [download]
-url = "https://moelotusdead6-spec.github.io/the-gangs-modpack/artifacts/gangscosmetics-2.0.3.jar"
+url = "https://moelotusdead6-spec.github.io/the-gangs-modpack/artifacts/gangscosmetics-2.0.4.jar"
 hash-format = "sha256"
-hash = "2c11659fed34131e428998cd641d8f9dbfdc8cfbde28c2346bde79cc942fc4af"
+hash = "3081689cb2976a4454c99986a0e1576e0a12c5df113db67f42c71816248b1673"

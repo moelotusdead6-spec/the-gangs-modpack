@@ -1,8 +1,8 @@
 name = "Gangs Mounts"
-filename = "gangsmounts-1.0.4.jar"
+filename = "gangsmounts-1.0.5.jar"
 side = "both"
 
 [download]
-url = "https://moelotusdead6-spec.github.io/the-gangs-modpack/artifacts/gangsmounts-1.0.4.jar"
+url = "https://moelotusdead6-spec.github.io/the-gangs-modpack/artifacts/gangsmounts-1.0.5.jar"
 hash-format = "sha256"
-hash = "b573071100667854d255558d935580f7fbf768a94525c46625218404b36a76ea"
+hash = "c7df26dca2cbb5761971cf9acc3dddd46bd7b009fc6972e09075ec687cb1d70e"

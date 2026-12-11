@@ -1,5 +1,13 @@
 # Updating The Gangs Modpack
 
+## Armour visibility renderer fix (v1.1.40)
+
+After the server update, close Minecraft and press Play in your auto-updating
+Prism instance. Cosmetics 2.0.4 fixes hidden armour using custom renderers,
+including the Metallurgium Helmet and Boots of Lightness, and separates the
+overlapping Armour menu headings. Mounts 1.0.5 adds compatibility with it.
+Other players also need the updated client to see hidden armour correctly.
+
 ## Mounts compatibility recovery (v1.1.39)
 
 Close Minecraft and press Play again in your auto-updating Prism instance.

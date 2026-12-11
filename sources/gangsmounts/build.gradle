@@ -1,7 +1,7 @@
 plugins {
 	id 'fabric-loom' version '1.10-SNAPSHOT'
 }
-version = '1.0.4'
+version = '1.0.5'
 group = 'com.gangs'
 base { archivesName = 'gangsmounts' }
 def cosmeticsJar = file('../../artifacts/gangscosmetics-2.0.2.jar')

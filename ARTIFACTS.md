@@ -1,5 +1,18 @@
 # Published Artifacts
 
+## Armour visibility renderer fix (v1.1.40)
+
+- `artifacts/gangscosmetics-2.0.4.jar`: SHA-256
+  `3081689cb2976a4454c99986a0e1576e0a12c5df113db67f42c71816248b1673`.
+  Fixes hidden custom-rendered armour and the Armour menu headers.
+  `artifacts/gangscosmetics-2.0.4-sources.jar` is the production source.
+- `artifacts/gangsmounts-1.0.5.jar`: SHA-256
+  `c7df26dca2cbb5761971cf9acc3dddd46bd7b009fc6972e09075ec687cb1d70e`.
+  Only metadata changed from 1.0.4, allowing Cosmetics 2.0.4.
+- `artifacts/gangs-armor-visibility-fix-restart-1.0.0.jar`: SHA-256
+  `35532f29b63857012326a0d8def084eb2ce054b9c35356e9f824792fc1050830`.
+  Preserves the claims/event bundle and installs both jars with exact backups.
+
 ## Armour bundle Mounts compatibility recovery (v1.1.39)
 
 - `artifacts/gangsmounts-1.0.4.jar`: SHA-256
