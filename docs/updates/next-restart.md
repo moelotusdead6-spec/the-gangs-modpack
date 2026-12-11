@@ -1,3 +1,23 @@
+# Armour visibility renderer fix (armed 2026-12-11)
+
+Cosmetics 2.0.4 runs the armour hide check before Fabric and Cosmetic Armor
+custom renderers, including the Metallurgium Helmet and Boots of Lightness.
+The Armour screen headings occupy separate rows. Mounts 1.0.5 updates only
+its Cosmetics dependency metadata. The isolated client test passed individual
+and all-slot hiding, restoring visibility, equipment preservation, server
+state sync and header width; a real two-client visual test is still needed.
+
+The guarded launcher `gangs-armor-visibility-fix-restart-1.0.0.jar` checks
+the previous journals and GoldClaim, replays compatible event/config steps,
+backs up the exact old jars, and starts the pinned Fabric launcher directly.
+Its SHA-256 is
+`35532f29b63857012326a0d8def084eb2ce054b9c35356e9f824792fc1050830`.
+The launcher is uploaded and selected as `SERVER_JARFILE`; the selection
+persisted after a page reload. The panel lists the upload at 1.55 MiB, but
+hosted binary checksum readback was unavailable. Client pack 1.1.40 is
+published and both downloadable mod hashes were verified. No restart or
+`/reload` was issued.
+
 # Armour bundle Mounts compatibility recovery (2026-12-10)
 
 The first bundle boot reached Fabric but failed dependency resolution:
