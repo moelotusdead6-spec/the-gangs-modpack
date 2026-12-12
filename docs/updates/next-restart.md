@@ -1,3 +1,18 @@
+# Armour visibility login sync (armed 2026-12-12)
+
+Cosmetics 2.0.5 includes the joining player's saved mask in the login sync.
+The server already saves choices; the previous login snapshot omitted the
+joining player. Mounts 1.0.6 accepts the new version without code changes.
+An isolated login, change, shutdown and second login verified persistence.
+The guarded launcher preserves the existing saved data and checks the
+previous applied journal. `gangs-armor-persistence-restart-1.0.0.jar` is
+uploaded and selected as `SERVER_JARFILE`; the selection persisted after
+a panel page reload. Its local SHA-256 is
+`4d1295a20d266774ba8c02b45cb7329112d4bca0b32651250b1fbfa8fca2820f`.
+The panel lists the upload at 1.55 MiB, but hosted binary checksum readback
+was unavailable. Client pack 1.1.41 is published and both downloadable mod
+hashes were verified. No server restart or `/reload` was issued.
+
 # Armour visibility renderer fix (armed 2026-12-11)
 
 Cosmetics 2.0.4 runs the armour hide check before Fabric and Cosmetic Armor
