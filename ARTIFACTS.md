@@ -1,5 +1,18 @@
 # Published Artifacts
 
+## Armour visibility login sync (v1.1.41)
+
+- `artifacts/gangscosmetics-2.0.5.jar`: SHA-256
+  `da5f8d66e2f569f69f570736fbfd750d7eaca3c13b0e0ea8e487b98e57e29716`.
+  Fixes the joining player's saved visibility snapshot. The matching sources
+  are in `artifacts/gangscosmetics-2.0.5-sources.jar`.
+- `artifacts/gangsmounts-1.0.6.jar`: SHA-256
+  `38a2b6bc002439125e4cb0cf4c737e1dbd077b1904bf039020efcfb4d0a5f591`.
+  Only metadata changed from 1.0.5, accepting Cosmetics 2.0.5.
+- `artifacts/gangs-armor-persistence-restart-1.0.0.jar`: SHA-256
+  `4d1295a20d266774ba8c02b45cb7329112d4bca0b32651250b1fbfa8fca2820f`.
+  Preserves existing visibility data and verifies predecessor journals.
+
 ## Armour visibility renderer fix (v1.1.40)
 
 - `artifacts/gangscosmetics-2.0.4.jar`: SHA-256

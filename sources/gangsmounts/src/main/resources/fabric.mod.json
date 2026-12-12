@@ -3,7 +3,7 @@
 	"id": "gangsmounts",
 	"version": "${version}",
 	"name": "Gangs Mounts",
-	"description": "Adds Mythic Mounts to the Gangs Cosmetics 2.0.2, 2.0.3 and 2.0.4 wardrobes.",
+	"description": "Adds Mythic Mounts to compatible Gangs Cosmetics wardrobes.",
 	"authors": ["moelotusdead6-spec"],
 	"license": "ARR",
 	"environment": "*",
@@ -17,7 +17,7 @@
 		"minecraft": "~1.20.1",
 		"java": ">=17",
 		"fabric-api": "*",
-		"gangscosmetics": ["2.0.2", "2.0.3", "2.0.4"],
+		"gangscosmetics": ["2.0.2", "2.0.3", "2.0.4", "2.0.5"],
 		"mythicmounts": "1.20.1-7.2",
 		"geckolib": "4.8.4"
 	}

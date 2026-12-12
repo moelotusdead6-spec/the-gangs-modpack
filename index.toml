@@ -6,7 +6,7 @@ hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 
 [[files]]
 file = "ARTIFACTS.md"
-hash = "322cb6c0a663c4466bf107f2b062c65b1a2a4ba12112a8a4c2768f6ad5e91386"
+hash = "e3270bee6e34f22b1e2609cd6a8f7b294aab553f36071667bec0aa986d1bd9b8"
 
 [[files]]
 file = "README.md"
@@ -1678,7 +1678,7 @@ metafile = true
 
 [[files]]
 file = "mods/gangscosmetics-direct.pw.toml"
-hash = "df1b6a15aed1965e8b3bfbae8b8e544010c7761364e424392b6702c9181c4bff"
+hash = "0e64869066400bec16203df2cd38a04f9f92e781d58c043deaf992876b81d5fc"
 metafile = true
 
 [[files]]
@@ -1693,7 +1693,7 @@ metafile = true
 
 [[files]]
 file = "mods/gangsmounts-direct.pw.toml"
-hash = "f6150d51996681917164c8c959ce47429aa750ecde855576be87fdba45b8ffa9"
+hash = "90cb87606614f0d7649b860fb1f17b2538a777b22afbf6ff7b0517c8b88cb479"
 metafile = true
 
 [[files]]
@@ -2282,6 +2282,11 @@ hash = "338d085195986e95ce382fd8e2e308f431f23de7aeb5d56fac1a9f17260ddde0"
 metafile = true
 
 [[files]]
+file = "mods/retired-gangscosmetics-2-0-4.pw.toml"
+hash = "8887c53a5e1d18cf4cbc85c96f4c0fc7801a581de07790b05a6d4ada5c8cb69c"
+metafile = true
+
+[[files]]
 file = "mods/retired-gangshats-1-0-0.pw.toml"
 hash = "3eac7f4e6cec559934f479acd892ae4ef13f9e2863f35cc10b5e566c75e23e95"
 metafile = true
@@ -2319,6 +2324,11 @@ metafile = true
 [[files]]
 file = "mods/retired-gangsmounts-1-0-4.pw.toml"
 hash = "ed4eff978d9b9b49086d32961b045b6f252317bdfbc485e572f8e189e18e3ced"
+metafile = true
+
+[[files]]
+file = "mods/retired-gangsmounts-1-0-5.pw.toml"
+hash = "1e07946d14ffb2a4da599444fb1392567d72b7ece9d50365e0e4753dcb455787"
 metafile = true
 
 [[files]]

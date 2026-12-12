@@ -1,5 +1,11 @@
 # Updating The Gangs Modpack
 
+## Armour visibility login sync (v1.1.41)
+
+After the server update, restart Minecraft from the auto-updating Prism
+instance. Cosmetics 2.0.5 restores saved armour visibility choices on login.
+Mounts 1.0.6 updates its compatible Cosmetics versions.
+
 ## Armour visibility renderer fix (v1.1.40)
 
 After the server update, close Minecraft and press Play in your auto-updating
