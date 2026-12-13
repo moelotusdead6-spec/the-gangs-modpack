@@ -138,7 +138,7 @@ hash = "9a49e12fd53f5b37b74c0a98d88062ad15d039cf49ca85b42369baf6cb506215"
 
 [[files]]
 file = "config/gangsplushies/rules.json"
-hash = "237842755cf85eb088ebaaff050558ceea6f4e081135688f351154064864f0d1"
+hash = "328640f9a7dff1d2202366003b5afa16768909b2bb1363f29c06c934447d5e2f"
 
 [[files]]
 file = "config/gangstrials.json"
@@ -1702,7 +1702,7 @@ metafile = true
 
 [[files]]
 file = "mods/gangsplushies-direct.pw.toml"
-hash = "460bfa8fe052128b9121d89de663c0c497cc6e6833ef9d8bc53e19cd22aca439"
+hash = "b0ddb03feea7084072deca04db408d6c274dd4ed18ab84a6676b991b537c0d4a"
 metafile = true
 
 [[files]]

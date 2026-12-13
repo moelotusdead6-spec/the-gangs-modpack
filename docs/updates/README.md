@@ -1,5 +1,14 @@
 # Updating The Gangs Modpack
 
+## Mob plushies (v1.1.42)
+
+After the server update, close Minecraft and press Play in your auto-updating
+Prism instance. Regular vanilla and Alex's Mobs plushies join RSW chest rolls.
+Alex's Caves and Marium's regular plushies are not in chest loot. Large plushies
+are reserved for event rewards. Operators can use `/plushie give @s <id>`.
+Pokémon plushie tiers use offline Cobblemon rarity references; no Pokémon
+spawning is enabled.
+
 ## Armour visibility login sync (v1.1.41)
 
 After the server update, restart Minecraft from the auto-updating Prism

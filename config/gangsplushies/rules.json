@@ -1,10 +1,10 @@
 {
   "_comment": "Plushie acquisition rules. Chances are per loot-table roll (0-1). Loot-table matching is applied at server start; /plushie reload updates chances, weights and overrides. Override match: id glob (pikachu*), species:<glob>, tier:<tier>, label:<label>, aspect:<aspect>. Later overrides win.",
   "tierWeights": {
-    "common": 60,
-    "uncommon": 25,
-    "rare": 12,
-    "epic": 3
+    "common": 94.4,
+    "uncommon": 5,
+    "rare": 0.5,
+    "epic": 0.1
   },
   "rarityWeights": {"ordinary": 95, "shiny": 4, "legendary": 0.9, "shiny_legendary": 0.1},
   "pools": {
@@ -32,6 +32,15 @@
   },
   "defaultPools": ["rsw_chests"],
   "overrides": [
+    {
+      "match": "label:mob",
+      "tier": "uncommon"
+    },
+    {
+      "match": "label:mob_withheld",
+      "pools": [],
+      "obtainable": false
+    },
     {
       "match": "label:large",
       "pools": ["event_large"],

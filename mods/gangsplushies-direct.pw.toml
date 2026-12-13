@@ -1,8 +1,8 @@
 name = "Gangs Plushies"
-filename = "gangsplushies-1.0.11-base-preview.jar"
+filename = "gangsplushies-1.0.14-mob-rarity-preview.jar"
 side = "both"
 
 [download]
-url = "https://moelotusdead6-spec.github.io/the-gangs-modpack/artifacts/gangsplushies-1.0.11-base-preview.jar"
+url = "https://moelotusdead6-spec.github.io/the-gangs-modpack/artifacts/gangsplushies-1.0.14-mob-rarity-preview.jar"
 hash-format = "sha256"
-hash = "e8451236e5a0dec358e2e4a3394d02861b546e0870c38c9d574cdf0c2f9ce2cd"
+hash = "308f7bc5534278217ab0606e2b511971df352e0d953b5d1ab3ae61693ec17901"
