@@ -1,5 +1,6 @@
 .vscode/
 .release-work/
+index.html
 world_archive*/
 *.zip
 *.zip.bak

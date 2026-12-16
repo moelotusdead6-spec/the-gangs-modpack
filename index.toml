@@ -878,10 +878,6 @@ file = "config/waystones-common.toml"
 hash = "d022c03cd1366878024d932aca7e3eda35a9f19e87bac7fc11bf8e1521d36ac7"
 
 [[files]]
-file = "index.html"
-hash = "6ac402741f912fbe2b240456dfd1b1e94265d713d3863cc37ddb25bd626d905e"
-
-[[files]]
 file = "mods/.gitkeep"
 hash = "94e12306f82d6edb52221ef9749648848ab8bde5c31d6f5f06b1b04e5f115bac"
 
