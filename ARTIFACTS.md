@@ -1,5 +1,15 @@
 # Published Artifacts
 
+## Hall of Fame boot fix (GoldClaim 1.0.93)
+
+- `artifacts/gangs-hall-of-fame-fix-restart-1.0.93.jar`: SHA-256
+  `33a38087b6f4cf5dd0424103bd8146b03c617dbd1fd23b0494b4356cdf6709f1`.
+  Embeds GoldClaim 1.0.93 (SHA-256
+  `424cc7f9646132a8eac319a70beec2c568b33ba392eb2c00e61931490e9b7c33`).
+  Requires the applied 1.0.92 Hall of Fame journal, the rebalanced Mimic loot
+  and `mimicChance` 0.25, then replaces GoldClaim 1.0.92 with a backup.
+  Built by `scripts/hosted/Build-HallOfFameFixRestart.ps1`.
+
 ## Discord Hall of Fame and Mimic rebalance (GoldClaim 1.0.92)
 
 - `artifacts/gangs-hall-of-fame-restart-1.0.92.jar`: SHA-256

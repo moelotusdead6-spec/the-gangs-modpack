@@ -14,6 +14,22 @@ These are event-wide announcements, independent of player pull cooldowns.
 Discord delivery is best-effort: a full queue or failed request never holds up
 loot or scoring and is not retried. Avatar images use `mc-heads.net`.
 
+## 1.0.93 boot fix
+
+The 1.0.92 launcher installed correctly, but Fabric then refused to start: its
+Mimic hook used `@Redirect` on the `LootTable.generateLoot` call in
+`LivingEntity.dropLoot`, which `gangsdragonloot` already redirects. GoldClaim
+1.0.93 hooks `LootTable.generateLoot` itself instead. It wraps the drop
+consumer and announces after the table returns, so it stacks with Dragon Loot
+and other mods. Mimic drops are unchanged.
+
+`gangs-hall-of-fame-fix-restart-1.0.93.jar` requires the applied 1.0.92
+journal, the new Mimic loot hash and `mimicChance` 0.25. It then swaps
+GoldClaim 1.0.92 for 1.0.93, keeping a backup in
+`backups/goldclaim-hall-of-fame-1.0.93`. A production boot with Artifacts and
+`gangsdragonloot-1.0.0.jar` reached `Done`, and killing a Mimic and an Ender
+Dragon logged no errors.
+
 ## Setup and preview
 
 On the dedicated server, put the Discord webhook URL on **line 1** of
