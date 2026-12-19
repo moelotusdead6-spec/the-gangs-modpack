@@ -59,6 +59,8 @@ public class GoldClaimConfig {
     public boolean giveClaimKitOnFirstJoin = true;
     public int randomTeleportRadius = 10000;
     public int randomTeleportAttempts = 32;
+    public String kitsHttpBindAddress = "127.0.0.1";
+    public int kitsHttpPort = 25580;
 
     public static GoldClaimConfig load() {
         Path configPath = FabricLoader.getInstance().getConfigDir().resolve("goldclaim.json");

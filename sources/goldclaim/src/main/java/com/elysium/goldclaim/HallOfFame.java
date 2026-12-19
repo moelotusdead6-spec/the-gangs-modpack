@@ -1,0 +1,319 @@
+package com.elysium.goldclaim;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.time.Duration;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
+import net.minecraft.item.ItemStack;
+import net.minecraft.server.command.ServerCommandSource;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.Text;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+final class HallOfFame implements AutoCloseable {
+    static final String CONFIG = "goldclaim-hall-of-fame-webhook.txt";
+    static final String PLACEHOLDER = "PASTE_DISCORD_WEBHOOK_URL_HERE";
+    private static final Logger LOGGER = LoggerFactory.getLogger("GoldClaim/HallOfFame");
+    private static final Pattern WEBHOOK = Pattern.compile(
+        "https://discord(?:app)?\\.com/api/webhooks/[0-9]{1,20}/[A-Za-z0-9_-]+");
+    private static final int GOLD = 0xF5B942;
+    private static final int PURPLE = 0x8B5CF6;
+    private static final int BLUE = 0x3498DB;
+    private static final String[] MEDALS = {"\uD83E\uDD47", "\uD83E\uDD48", "\uD83E\uDD49"};
+    private static final Duration TIMEOUT = Duration.ofSeconds(5);
+    private static final long MINUTE = TimeUnit.MINUTES.toNanos(1);
+
+    private final Path config;
+    private final ThreadPoolExecutor worker = new ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS,
+        new ArrayBlockingQueue<>(64), task -> {
+            Thread thread = new Thread(task, "GoldClaim Hall of Fame");
+            thread.setDaemon(true);
+            return thread;
+        });
+    private final RateLimit pulls = new RateLimit();
+    private final RateLimit sentPulls = new RateLimit();
+    private Long lastPreview;
+    private volatile URI endpoint;
+    private HttpClient client;
+
+    HallOfFame(Path config) {
+        this.config = config;
+        submit(this::load);
+    }
+
+    static final class RateLimit {
+        private final Map<UUID, Long> last = new HashMap<>();
+
+        boolean allows(UUID player, long now) {
+            this.last.values().removeIf(time -> now - time >= MINUTE);
+            return !this.last.containsKey(player);
+        }
+
+        void posted(UUID player, long now) {
+            this.last.put(player, now);
+        }
+    }
+
+    static URI parseEndpoint(String content) {
+        String value = content.strip();
+        if (PLACEHOLDER.equals(value)) return null;
+        if (!WEBHOOK.matcher(value).matches()) throw new IllegalArgumentException("Invalid Discord webhook URL");
+        return URI.create(value);
+    }
+
+    private void load() {
+        try {
+            Files.createDirectories(this.config.getParent());
+            if (Files.notExists(this.config, LinkOption.NOFOLLOW_LINKS)) {
+                Files.writeString(this.config, PLACEHOLDER + "\n", StandardOpenOption.CREATE_NEW);
+            }
+            if (!Files.isRegularFile(this.config, LinkOption.NOFOLLOW_LINKS) || Files.size(this.config) > 4096) {
+                throw new IOException("Invalid webhook file");
+            }
+            this.endpoint = parseEndpoint(Files.readString(this.config));
+        } catch (IOException | IllegalArgumentException | SecurityException failure) {
+            this.endpoint = null;
+            LOGGER.warn("Hall of Fame is disabled: check the webhook URL on line 1 of {}.", CONFIG);
+        }
+    }
+
+    void pull(ServerPlayerEntity player, List<ItemStack> items) {
+        if (this.endpoint == null || GoldClaimMod.isTestingWorld(player.getServerWorld())) return;
+        UUID uuid = player.getUuid();
+        long now = System.nanoTime();
+        if (!this.pulls.allows(uuid, now)) return;
+        ChampionshipService.Reward best = null;
+        ChampionshipService.Category category = null;
+        ItemStack bestStack = null;
+        int strength = 0;
+        for (ItemStack stack : items) {
+            if (stack.isEmpty()) continue;
+            var reward = ChampionshipService.reward(stack);
+            var candidate = ChampionshipService.categorize(reward.id(), reward.large());
+            if (candidate == null) continue;
+            int priority = switch (candidate) {
+                case LARGE_PLUSHIE -> 3;
+                case RARE_ARTIFACT -> 2;
+                case GANG_SWORD -> 1;
+                default -> 0;
+            };
+            if (priority > strength) {
+                strength = priority;
+                best = reward;
+                bestStack = stack;
+                category = candidate;
+            }
+        }
+        if (best == null) return;
+        String item = itemName(best, bestStack);
+        var embeds = List.of(pullEmbed(category, uuid, player.getGameProfile().getName(), item));
+        if (submit(() -> {
+            URI url = this.endpoint;
+            if (url != null && this.sentPulls.allows(uuid, System.nanoTime())) {
+                post(url, embeds);
+                this.sentPulls.posted(uuid, System.nanoTime());
+            }
+        })) {
+            this.pulls.posted(uuid, now);
+        }
+    }
+
+    static String itemName(ChampionshipService.Reward reward, ItemStack stack) {
+        if (reward.large() && stack.getNbt() != null) {
+            var plushie = stack.getNbt().getCompound("Plushie");
+            String name = plushie.getString("Name");
+            if (!name.isBlank()) return name;
+            String id = plushie.getString("Id");
+            if (!id.isBlank()) return titleCase(id.replaceFirst("_large$", ""));
+        }
+        return switch (reward.id()) {
+            case "gangshats:sword_skymeteor" -> "Skymeteor Sword";
+            case "gangshats:sword_tree" -> "Tree Sword";
+            case "gangshats:sword_vine" -> "Vine Sword";
+            default -> titleCase(reward.id().substring(reward.id().indexOf(':') + 1));
+        };
+    }
+
+    private static String titleCase(String id) {
+        return String.join(" ", java.util.Arrays.stream(id.split("_"))
+            .filter(part -> !part.isEmpty())
+            .map(part -> part.substring(0, 1).toUpperCase(Locale.ROOT) + part.substring(1)).toList());
+    }
+
+    record Standing(String uuid, String name, int points) {}
+
+    void sessionEnd(String event, List<Map.Entry<String, ChampionshipService.Standing>> board, boolean finale) {
+        if (this.endpoint == null) return;
+        var top = board.stream().limit(3)
+            .map(entry -> new Standing(entry.getKey(), entry.getValue().name, entry.getValue().points)).toList();
+        send(sessionEmbeds(event, top, finale));
+    }
+
+    static List<JsonObject> sessionEmbeds(String event, List<Standing> top, boolean finale) {
+        var board = embed("Championship Leaderboard", safe(event, 120), PURPLE);
+        var fields = new JsonArray();
+        for (int i = 0; i < Math.min(3, top.size()); i++) {
+            Standing entry = top.get(i);
+            var field = new JsonObject();
+            field.addProperty("name", MEDALS[i] + " " + safe(entry.name(), 80));
+            field.addProperty("value", entry.points() + " points");
+            fields.add(field);
+        }
+        if (fields.isEmpty()) board.addProperty("description", safe(event, 120) + "\nNo points scored yet.");
+        else board.add("fields", fields);
+        var footer = new JsonObject();
+        footer.addProperty("text", "Hall of Fame");
+        board.add("footer", footer);
+        if (!finale || top.isEmpty() || top.get(0).points() <= 0) return List.of(board);
+        Standing winner = top.get(0);
+        var crown = embed("\uD83D\uDC51 CHAMPION CROWNED!", safe(winner.name(), 80) + " \u2022 " + winner.points() + " points", GOLD);
+        try {
+            avatar(crown, "image", UUID.fromString(winner.uuid()), 256);
+        } catch (IllegalArgumentException failure) {
+            LOGGER.warn("Could not add the Hall of Fame champion avatar: invalid stored UUID.");
+        }
+        return List.of(board, crown);
+    }
+
+    int preview(ServerCommandSource source) {
+        long now = System.nanoTime();
+        if (this.lastPreview != null && now - this.lastPreview < MINUTE) {
+            source.sendError(Text.literal("[Hall of Fame] Wait one minute between previews."));
+            return 0;
+        }
+        if (!submit(() -> {
+            load();
+            URI url = this.endpoint;
+            boolean posted = url != null && post(url, previewEmbeds());
+            source.getServer().execute(() -> {
+                if (posted) source.sendFeedback(() -> Text.literal("[Hall of Fame] Posted all five sample embeds."), false);
+                else source.sendError(Text.literal("[Hall of Fame] Preview failed. Check the webhook config and server log."));
+            });
+        })) {
+            source.sendError(Text.literal("[Hall of Fame] The announcement queue is unavailable."));
+            return 0;
+        }
+        this.lastPreview = now;
+        source.sendFeedback(() -> Text.literal("[Hall of Fame] Checking the config and sending the preview asynchronously."), false);
+        return 1;
+    }
+
+    static List<JsonObject> previewEmbeds() {
+        UUID sample = UUID.fromString("8667ba71-b85a-4004-af54-457a9734eed7");
+        var top = List.of(new Standing(sample.toString(), "Steve (sample)", 65),
+            new Standing("", "Alex (sample)", 45), new Standing("", "Sam (sample)", 25));
+        var session = sessionEmbeds("Sample championship \u2022 preview only", top, true);
+        return List.of(pullEmbed(ChampionshipService.Category.LARGE_PLUSHIE, sample, "Steve (sample)", "Large Pikachu"),
+            pullEmbed(ChampionshipService.Category.RARE_ARTIFACT, sample, "Steve (sample)", "Cloud in a Bottle"),
+            pullEmbed(ChampionshipService.Category.GANG_SWORD, sample, "Steve (sample)", "Skymeteor Sword"),
+            session.get(0), session.get(1));
+    }
+
+    static JsonObject pullEmbed(ChampionshipService.Category category, UUID player, String name, String item) {
+        String description = safe(name, 80) + " pulled **" + safe(item, 180) + "**!";
+        JsonObject embed = switch (category) {
+            case LARGE_PLUSHIE -> embed("\uD83E\uDDF8 LARGE PLUSHIE PULLED!", description, GOLD);
+            case RARE_ARTIFACT -> embed("\u2728 RARE PULL!", description, PURPLE);
+            case GANG_SWORD -> embed("\u2694\uFE0F SPECIAL SWORD!", description, BLUE);
+            default -> throw new IllegalArgumentException("Not a Hall of Fame reward");
+        };
+        avatar(embed, "thumbnail", player, 64);
+        return embed;
+    }
+
+    private static JsonObject embed(String title, String description, int color) {
+        var embed = new JsonObject();
+        embed.addProperty("title", title);
+        embed.addProperty("description", description);
+        embed.addProperty("color", color);
+        return embed;
+    }
+
+    private static void avatar(JsonObject embed, String field, UUID uuid, int size) {
+        var image = new JsonObject();
+        image.addProperty("url", "https://mc-heads.net/avatar/" + uuid + "/" + size);
+        embed.add(field, image);
+    }
+
+    private static String safe(String text, int limit) {
+        String flat = text.replaceAll("[\\p{Cntrl}\\p{Cf}]", " ").replace("@", "\uFF20");
+        if (flat.length() > limit) {
+            int end = Character.isHighSurrogate(flat.charAt(limit - 1)) ? limit - 1 : limit;
+            flat = flat.substring(0, end);
+        }
+        return flat.replaceAll("([\\\\`*_~|<>\\[\\]])", "\\\\$1");
+    }
+
+    static JsonObject payload(List<JsonObject> embeds) {
+        var payload = new JsonObject();
+        var mentions = new JsonObject();
+        mentions.add("parse", new JsonArray());
+        payload.add("allowed_mentions", mentions);
+        var values = new JsonArray();
+        embeds.forEach(values::add);
+        payload.add("embeds", values);
+        return payload;
+    }
+
+    private boolean send(List<JsonObject> embeds) {
+        return submit(() -> {
+            URI url = this.endpoint;
+            if (url != null) post(url, embeds);
+        });
+    }
+
+    private boolean submit(Runnable job) {
+        try {
+            this.worker.execute(job);
+            return true;
+        } catch (RejectedExecutionException failure) {
+            LOGGER.warn("Hall of Fame announcement skipped: the send queue is unavailable.");
+            return false;
+        }
+    }
+
+    private boolean post(URI url, List<JsonObject> embeds) {
+        try {
+            if (this.client == null) {
+                this.client = HttpClient.newBuilder().connectTimeout(TIMEOUT).followRedirects(HttpClient.Redirect.NEVER).build();
+            }
+            HttpRequest request = HttpRequest.newBuilder(url).timeout(TIMEOUT)
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(payload(embeds).toString())).build();
+            int status = this.client.send(request, HttpResponse.BodyHandlers.discarding()).statusCode();
+            if (status >= 200 && status < 300) return true;
+            LOGGER.warn("Hall of Fame announcement was not accepted by Discord (HTTP {}).", status);
+        } catch (InterruptedException failure) {
+            Thread.currentThread().interrupt();
+            LOGGER.warn("Hall of Fame announcement interrupted.");
+        } catch (IOException | RuntimeException failure) {
+            // Exception messages and response bodies can contain the webhook credential.
+            LOGGER.warn("Hall of Fame announcement failed to send.");
+        }
+        return false;
+    }
+
+    @Override
+    public void close() {
+        this.worker.shutdownNow();
+    }
+}

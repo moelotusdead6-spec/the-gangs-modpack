@@ -1,0 +1,12 @@
+name = "Item Zoomer"
+filename = "itemzoomer-fabric-2.3.0-1.20.1.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/OgBgQ2NP/versions/QqCT9nKJ/itemzoomer-fabric-2.3.0-1.20.1.jar"
+hash-format = "sha512"
+hash = "236a14b7f0a0449dcb556d1fab5b1d08f971eca777e83491a1e7ef7864015f2065a1e68c17de0c4944f25b106eb1db64b65df98473eac0721a31b62a3bc0b0bc"
+
+[update.modrinth]
+mod-id = "OgBgQ2NP"
+version = "QqCT9nKJ"

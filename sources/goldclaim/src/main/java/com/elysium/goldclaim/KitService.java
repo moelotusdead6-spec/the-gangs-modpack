@@ -47,6 +47,7 @@ public final class KitService {
     private static final SecureRandom RANDOM = new SecureRandom();
     private final Map<UUID, Integer> permissionStates = new HashMap<>();
     private final Map<String, UUID> knownPlayers = new HashMap<>();
+    private final Map<UUID, String> knownNames = new HashMap<>();
     private JsonObject collections;
     private List<String> sweep = List.of();
     private int sweepIndex;
@@ -60,6 +61,35 @@ public final class KitService {
 
     static boolean eligible(int kit, long elapsed, boolean claimed) {
         return !claimed && elapsed >= kit * 7L * 86400L;
+    }
+
+    static boolean available(int kit, long previous, long now, boolean claimed) {
+        long start = cycleStart(previous, now);
+        return eligible(kit, now - start, start == previous && claimed);
+    }
+
+    record KitStatus(boolean available, long remainingSeconds) {}
+
+    static KitStatus kitStatus(int kit, long previous, long now, boolean claimed) {
+        long start = cycleStart(previous, now);
+        boolean available = available(kit, previous, now, claimed);
+        long remaining = secondsUntilReady(kit, now - start, start == previous && claimed);
+        return new KitStatus(available, remaining);
+    }
+
+    KitStatus[] availability(MinecraftServer server, UUID uuid) {
+        String name = this.knownNames.get(uuid);
+        if (name == null) {
+            return null;
+        }
+        ServerScoreboard scoreboard = server.getScoreboard();
+        long now = System.currentTimeMillis() / 1000L;
+        long previous = score(scoreboard, name, "gangs_cycle_start");
+        KitStatus[] result = new KitStatus[KEYS.length];
+        for (int kit = 0; kit < KEYS.length; kit++) {
+            result[kit] = kitStatus(kit, previous, now, score(scoreboard, name, "gangs_claimed_" + KEYS[kit]) != 0);
+        }
+        return result;
     }
 
     /** Seconds until the kit can be claimed; claimed kits unlock again at the same offset of the next cycle. */
@@ -114,6 +144,7 @@ public final class KitService {
 
     public void initialize(MinecraftServer server) {
         this.permissionStates.clear();
+        this.knownNames.clear();
         this.reloadCollections();
         for (String key : KEYS) {
             objective(server.getScoreboard(), "gangs_claimed_" + key);
@@ -125,10 +156,14 @@ public final class KitService {
                 for (JsonElement entry : JsonParser.parseReader(reader).getAsJsonArray()) {
                     JsonObject player = entry.getAsJsonObject();
                     this.knownPlayers.put(player.get("name").getAsString(), UUID.fromString(player.get("uuid").getAsString()));
+                    this.knownNames.putIfAbsent(UUID.fromString(player.get("uuid").getAsString()), player.get("name").getAsString());
                 }
             } catch (IOException | RuntimeException failure) {
                 LOGGER.error("Could not read offline kit player names.", failure);
             }
+        }
+        for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+            this.knownNames.put(player.getUuid(), player.getGameProfile().getName());
         }
     }
 
@@ -143,6 +178,7 @@ public final class KitService {
 
     public void join(ServerPlayerEntity player) {
         this.knownPlayers.put(player.getGameProfile().getName(), player.getUuid());
+        this.knownNames.put(player.getUuid(), player.getGameProfile().getName());
         this.permissionStates.remove(player.getUuid());
         this.reconcile(player.getServer(), player.getGameProfile().getName(), player.getUuid());
     }
@@ -177,7 +213,7 @@ public final class KitService {
         }
         int state = 0;
         for (int kit = 0; kit < KEYS.length; kit++) {
-            boolean available = eligible(kit, now - start, scoreboard.getPlayerScore(name, objective(scoreboard, "gangs_claimed_" + KEYS[kit])).getScore() != 0);
+            boolean available = available(kit, start, now, scoreboard.getPlayerScore(name, objective(scoreboard, "gangs_claimed_" + KEYS[kit])).getScore() != 0);
             scoreboard.getPlayerScore(name, objective(scoreboard, "gangs_perm_" + KEYS[kit])).setScore(available ? 1 : 0);
             if (available) {
                 state |= 1 << kit;
@@ -255,6 +291,7 @@ public final class KitService {
             source.getServer().getScoreboard().getPlayerScore(name, objective(source.getServer().getScoreboard(), "gangs_claimed_" + KEYS[kit])).setScore(1);
             this.reconcile(source.getServer(), name, player.getUuid());
             player.sendMessage(Text.literal("[Kits] " + TABLES[kit].replace('_', ' ') + " kit claimed!"), false);
+            GoldClaimMod.announceHallOfFamePull(player, rewards);
             return 1;
         } catch (RuntimeException failure) {
             LOGGER.error("Kit {} could not be generated for {}; no rewards were delivered and no claim consumed.", TABLES[kit], name, failure);
@@ -263,13 +300,27 @@ public final class KitService {
         }
     }
 
+    /** Rolled event rewards; {@code bowStaffItems} counts items that came from the chance-based bow/staff collection. */
+    record EventRoll(List<ItemStack> rewards, int bowStaffItems) {}
+
+    /** Called once per player only after that player's Gems were granted and items delivered. */
+    interface EventDelivery {
+        void delivered(ServerPlayerEntity player, EventRoll roll);
+    }
+
     public int giveEvent(ServerCommandSource source, Collection<ServerPlayerEntity> players) {
+        return this.giveEvent(source, players, false, null);
+    }
+
+    int giveEvent(ServerCommandSource source, Collection<ServerPlayerEntity> players, boolean test, EventDelivery delivery) {
         int given = 0;
         for (ServerPlayerEntity player : players) {
             String name = player.getGameProfile().getName();
             List<ItemStack> rewards;
+            EventRoll eventRoll;
             try {
-                rewards = this.roll(player, EVENT_TABLE, EVENT_COLLECTIONS);
+                eventRoll = this.rollEvent(player);
+                rewards = eventRoll.rewards();
             } catch (RuntimeException failure) {
                 LOGGER.error("Event reward could not be generated for {}; nothing was given.", name, failure);
                 source.sendError(Text.literal("[Event] Reward could not be generated for " + name + " (see server log)."));
@@ -300,13 +351,41 @@ public final class KitService {
                 + " Gems and event loot! Check your inventory."), false);
             LOGGER.info("Event reward for {}: {}", name, rewards);
             given++;
+            if (delivery != null) {
+                try {
+                    delivery.delivered(player, eventRoll);
+                } catch (RuntimeException failure) {
+                    LOGGER.error("Event reward for {} was delivered but could not be recorded.", name, failure);
+                }
+            }
+            if (!test) GoldClaimMod.announceHallOfFamePull(player, rewards);
         }
         int total = given;
         source.sendFeedback(() -> Text.literal("[Event] Gave individually rolled rewards to " + total + " player(s)."), true);
         return total;
     }
 
+    EventRoll rollEvent(ServerPlayerEntity player) {
+        List<ItemStack> rewards = this.rollTable(player, EVENT_TABLE);
+        int bowStaff = 0;
+        for (String collection : EVENT_COLLECTIONS) {
+            int added = this.addCollection(rewards, collection);
+            if (collection.equals("event_bow_staff")) {
+                bowStaff += added;
+            }
+        }
+        return new EventRoll(rewards, bowStaff);
+    }
+
     List<ItemStack> roll(ServerPlayerEntity player, Identifier id, String... collections) {
+        List<ItemStack> rewards = this.rollTable(player, id);
+        for (String collection : collections) {
+            this.addCollection(rewards, collection);
+        }
+        return rewards;
+    }
+
+    private List<ItemStack> rollTable(ServerPlayerEntity player, Identifier id) {
         LootTable table = player.getServer().getLootManager().getLootTable(id);
         if (table == LootTable.EMPTY) {
             throw new IllegalStateException("Missing or invalid reward loot table: " + id);
@@ -318,13 +397,10 @@ public final class KitService {
         if (rewards.isEmpty()) {
             throw new IllegalStateException("Reward loot table generated no rewards: " + id);
         }
-        for (String collection : collections) {
-            this.addCollection(rewards, collection);
-        }
         return rewards;
     }
 
-    private void addCollection(List<ItemStack> rewards, String key) {
+    private int addCollection(List<ItemStack> rewards, String key) {
         if (this.collections == null || !this.collections.has(key)) {
             throw new IllegalStateException("Missing reward collection " + key);
         }
@@ -341,12 +417,15 @@ public final class KitService {
             JsonObject value = option.getAsJsonObject();
             roll -= value.get("weight").getAsInt();
             if (roll < 0) {
+                int added = 0;
                 for (JsonElement command : value.getAsJsonArray("commands")) {
                     rewards.add(parseReward(command.getAsString()));
+                    added++;
                 }
-                return;
+                return added;
             }
         }
+        return 0;
     }
 
     private static ItemStack parseReward(String command) {

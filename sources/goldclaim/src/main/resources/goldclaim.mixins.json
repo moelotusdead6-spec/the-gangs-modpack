@@ -4,6 +4,7 @@
   "compatibilityLevel": "JAVA_17",
   "mixins": [
     "CommandNodeAccessor",
+    "ServerCommandSourceAccessor",
     "CelestialTransitionMixin",
     "AlexCavesWorldMixin",
     "AlexCavesEntityTickMixin",
@@ -53,6 +54,8 @@
     "LegacyTeleportCommandMixin",
     "BannedItemStackMixin",
     "BannedItemCommandMixin",
+    "HallOfFameGiveMixin",
+    "HallOfFameMimicLootMixin",
     "BannedBlockMixin",
     "RswWaystoneGenerationMixin",
     "GobberDragonFlightMixin",

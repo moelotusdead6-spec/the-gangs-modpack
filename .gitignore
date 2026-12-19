@@ -9,6 +9,7 @@ __pycache__/
 .vscode/
 tmp/
 /config/Discord-Integration.toml
+/config/goldclaim-hall-of-fame-webhook.txt
 /DiscordIntegration-Data/
 mods/*.jar
 packwiz-installer.jar

@@ -1,12 +1,12 @@
 name = "The Gangs Modpack"
 author = "moelotusdead6-spec"
-version = "1.1.42"
+version = "1.1.43"
 pack-format = "packwiz:1.1.0"
 
 [index]
 file = "index.toml"
 hash-format = "sha256"
-hash = "cbef41f646d64f2dcf3129f41b08efb0385fa715acbc628ae80138bfd4861930"
+hash = "1193b3a61b40958dd9bbd9ba4adae268258846ba5ad12eed46a2f1839d63bc2f"
 
 [versions]
 fabric = "0.19.5"

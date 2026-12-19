@@ -1,0 +1,73 @@
+package com.elysium.goldclaim;
+
+import static org.junit.Assert.*;
+
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.TimeUnit;
+import org.junit.Test;
+
+public class HallOfFameTest {
+    private static final UUID STEVE = UUID.fromString("8667ba71-b85a-4004-af54-457a9734eed7");
+
+    @Test
+    public void previewUsesFiveEmbedsWithNoMentionParsingOrPlainText() {
+        var payload = HallOfFame.payload(HallOfFame.previewEmbeds());
+        assertFalse(payload.has("content"));
+        assertTrue(payload.getAsJsonObject("allowed_mentions").getAsJsonArray("parse").isEmpty());
+        var embeds = payload.getAsJsonArray("embeds");
+        assertEquals(5, embeds.size());
+        assertEquals("\uD83E\uDDF8 LARGE PLUSHIE PULLED!", embeds.get(0).getAsJsonObject().get("title").getAsString());
+        assertEquals(0xF5B942, embeds.get(0).getAsJsonObject().get("color").getAsInt());
+        assertTrue(embeds.get(0).getAsJsonObject().getAsJsonObject("thumbnail").get("url").getAsString().endsWith("/64"));
+        assertEquals("\u2728 RARE PULL!", embeds.get(1).getAsJsonObject().get("title").getAsString());
+        assertEquals(0x8B5CF6, embeds.get(1).getAsJsonObject().get("color").getAsInt());
+        assertEquals("\u2694\uFE0F SPECIAL SWORD!", embeds.get(2).getAsJsonObject().get("title").getAsString());
+        assertEquals(0x3498DB, embeds.get(2).getAsJsonObject().get("color").getAsInt());
+        var standings = embeds.get(3).getAsJsonObject().getAsJsonArray("fields");
+        assertEquals("\uD83E\uDD47 Steve (sample)", standings.get(0).getAsJsonObject().get("name").getAsString());
+        assertTrue(standings.get(1).getAsJsonObject().get("name").getAsString().startsWith("\uD83E\uDD48 "));
+        assertTrue(standings.get(2).getAsJsonObject().get("name").getAsString().startsWith("\uD83E\uDD49 "));
+        assertEquals("65 points", standings.get(0).getAsJsonObject().get("value").getAsString());
+        var champion = embeds.get(4).getAsJsonObject();
+        assertEquals("\uD83D\uDC51 CHAMPION CROWNED!", champion.get("title").getAsString());
+        assertTrue(champion.getAsJsonObject("image").get("url").getAsString().endsWith("/" + STEVE + "/256"));
+    }
+
+    @Test
+    public void onlyFinalWithScoredWinnerCrownsAndUserTextCannotMention() {
+        var winners = List.of(new HallOfFame.Standing(STEVE.toString(), "@everyone", 50));
+        assertEquals(1, HallOfFame.sessionEmbeds("@here", winners, false).size());
+        assertEquals(1, HallOfFame.sessionEmbeds("Final", List.of(), true).size());
+        assertEquals(1, HallOfFame.sessionEmbeds("Final", List.of(new HallOfFame.Standing(STEVE.toString(), "Steve", 0)), true).size());
+        var embeds = HallOfFame.sessionEmbeds("@here", winners, true).toString();
+        assertFalse(embeds.contains("@here"));
+        assertFalse(embeds.contains("@everyone"));
+        var pull = HallOfFame.pullEmbed(ChampionshipService.Category.LARGE_PLUSHIE, STEVE, "Steve", "@here **").toString();
+        assertFalse(pull.contains("@here"));
+    }
+
+    @Test
+    public void playerCooldownExpiresAtExactlyOneMinuteAndIsIndependent() {
+        var cooldown = new HallOfFame.RateLimit();
+        var alex = new UUID(0, 1);
+        long start = 100;
+        long minute = TimeUnit.MINUTES.toNanos(1);
+        assertTrue(cooldown.allows(STEVE, start));
+        cooldown.posted(STEVE, start);
+        assertTrue(cooldown.allows(alex, start));
+        assertFalse(cooldown.allows(STEVE, start + minute - 1));
+        assertTrue(cooldown.allows(STEVE, start + minute));
+    }
+
+    @Test
+    public void placeholderDisablesAndOnlyHttpsDiscordWebhookIsAccepted() {
+        assertNull(HallOfFame.parseEndpoint(HallOfFame.PLACEHOLDER + "\n"));
+        assertEquals("discord.com", HallOfFame.parseEndpoint("https://discord.com/api/webhooks/123/fake_token").getHost());
+        for (String invalid : List.of("", "https://discord.com.example/api/webhooks/123/fake_token",
+                "http://discord.com/api/webhooks/123/fake_token", "https://discord.com/api/webhooks/123/fake_token?wait=true")) {
+            var error = assertThrows(IllegalArgumentException.class, () -> HallOfFame.parseEndpoint(invalid));
+            assertFalse(error.getMessage().contains("fake_token"));
+        }
+    }
+}

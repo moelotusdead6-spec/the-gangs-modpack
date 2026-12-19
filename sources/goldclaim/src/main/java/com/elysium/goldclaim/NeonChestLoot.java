@@ -9,17 +9,17 @@ import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
 
 final class NeonChestLoot {
-    private static final float NEON_SIGN_CHANCE = 0.0025F;
-    private static final Identifier NEON_DRAGON_FROST = new Identifier("neon-wall-wonders-gwbzt3mk", "neon_dragon_frost");
-    private static final Identifier NEON_CAPTURE_ORB = new Identifier("neon-wall-wonders-gwbzt3mk", "neon_capture_orb");
+    private static final float NEON_SIGN_CHANCE = 0.001F;
+    private static final Identifier NEON_SPACE_VISOR = new Identifier("neon-wall-wonders-gwbzt3mk", "neon_space_visor");
+    private static final Identifier NEON_MAZE_GHOST = new Identifier("neon-wall-wonders-gwbzt3mk", "neon_maze_ghost");
 
     private NeonChestLoot() {}
 
     static void register() {
         LootTableEvents.MODIFY.register((resourceManager, lootManager, tableId, tableBuilder, source) -> {
             if (!tableId.getPath().startsWith("chests/")) return;
-            addRareItem(tableBuilder, NEON_DRAGON_FROST);
-            addRareItem(tableBuilder, NEON_CAPTURE_ORB);
+            addRareItem(tableBuilder, NEON_SPACE_VISOR);
+            addRareItem(tableBuilder, NEON_MAZE_GHOST);
         });
     }
 

@@ -5,7 +5,7 @@
   "archaeologyChance": 0.0,
   "campsite": {
     "count": 1,
-    "mimicChance": 0.001,
+    "mimicChance": 0.25,
     "useModdedChests": false,
     "allowLightSources": false
   }

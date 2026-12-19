@@ -235,6 +235,23 @@ implements ModInitializer {
     private ClaimManager claimManager;
     private SelectionManager selectionManager;
     private final KitService kitService = new KitService();
+    private final ChampionshipService championshipService = new ChampionshipService(this.kitService);
+    private HallOfFame hallOfFame;
+
+    static HallOfFame hallOfFame() {
+        return INSTANCE == null ? null : INSTANCE.hallOfFame;
+    }
+
+    public static void announceHallOfFamePull(ServerPlayerEntity player, List<ItemStack> items) {
+        HallOfFame hall = hallOfFame();
+        if (hall == null) return;
+        try {
+            hall.pull(player, items);
+        } catch (RuntimeException failure) {
+            LOGGER.warn("Could not prepare a Hall of Fame pull announcement.");
+        }
+    }
+    private KitsHttpServer kitsHttpServer;
     private final RswResetService rswResetService = new RswResetService();
     private final RswDragonFightService rswDragonFightService = new RswDragonFightService();
     private final TeleportPreparation teleportPreparation = new TeleportPreparation(this.rswResetService);
@@ -369,6 +386,11 @@ implements ModInitializer {
             this.ensureCustomGenerators(server);
             this.rswResetService.initialize(System.currentTimeMillis());
             this.kitService.initialize(server);
+            this.championshipService.load(server);
+            this.hallOfFame = new HallOfFame(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve(HallOfFame.CONFIG));
+            this.kitsHttpServer = new KitsHttpServer(this.config.kitsHttpBindAddress, this.config.kitsHttpPort,
+                task -> server.execute(task), uuid -> this.kitService.availability(server, uuid));
+            this.kitsHttpServer.start();
             this.portalRegistry.syncToServer(server);
             this.forcePublicCommandPermissions(server);
             this.runGangsFixesLoad(server);
@@ -385,6 +407,15 @@ implements ModInitializer {
 
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            this.championshipService.save();
+            if (this.hallOfFame != null) {
+                this.hallOfFame.close();
+                this.hallOfFame = null;
+            }
+            if (this.kitsHttpServer != null) {
+                this.kitsHttpServer.stop();
+                this.kitsHttpServer = null;
+            }
             for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
                 rememberRswLocation(player);
             }
@@ -657,6 +688,7 @@ implements ModInitializer {
                     .then(CommandManager.argument("targets", net.minecraft.command.argument.EntityArgumentType.players())
                         .executes(ctx -> this.kitService.giveEvent(ctx.getSource(),
                             net.minecraft.command.argument.EntityArgumentType.getPlayers(ctx, "targets"))))));
+            this.championshipService.register(dispatcher);
             dispatcher.register(CommandManager.literal("claim")
                 .then(CommandManager.literal("trust")
                     .then(CommandManager.literal("all").executes(ctx -> this.setPublicTrust(ctx.getSource(), Claim.TrustLevel.FULL, true)))
@@ -906,6 +938,7 @@ implements ModInitializer {
                 this.evacuateLegacyPlayer(player);
             }
             this.kitService.join(player);
+            this.championshipService.join(player);
             MailboxService.join(player);
             if (this.isFirstJoin(player, server)) {
                 this.giveFirstJoinTools(player);
@@ -995,6 +1028,7 @@ implements ModInitializer {
             this.rswEntrySearch.tick();
             this.teleportPreparation.tick();
             this.rswDragonFightService.tick(server, this.rswResetService);
+            this.championshipService.tick(server);
             if (server.getTicks() % 20 == 0) {
                 DifficultySync.sync(server);
             }

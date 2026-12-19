@@ -1,5 +1,26 @@
 # Published Artifacts
 
+## Discord Hall of Fame and Mimic rebalance (GoldClaim 1.0.92)
+
+- `artifacts/gangs-hall-of-fame-restart-1.0.92.jar`: SHA-256
+  `d40b7a17634f1fece6480ff1a7f924a63e3b4161ccd782f9b319110aef03e93a`.
+  Embeds GoldClaim 1.0.92 (SHA-256
+  `a40209231628c2229857cb968897ee41f141dda928697eb04f52b47d65b6c94f`)
+  and the rebalanced Mimic loot table (SHA-256
+  `3a1775f73bdb8db8dd49b565142cfe2ab89f2541e2de6402c74651eb1b4d3b0e`).
+  Requires the applied 1.0.91 championship journal; see
+  [boot order and webhook setup](docs/updates/goldclaim-hall-of-fame.md).
+
+## Holiday Drop Championship (GoldClaim 1.0.91, armed 2026-12-19)
+
+- `artifacts/gangs-championship-restart-1.0.91.jar`: SHA-256
+  `b120c160c430fd3b6b5f32ec1af5f5e05614bf1f903e08945d4e4452a07c30cb`.
+  Embeds GoldClaim 1.0.91 (SHA-256
+  `a3a8c3ec0d2ae6e74dfd6fb1ed8ce31993716d35e6d572121e500b8dd11931af`).
+  Verifies and replays the `gangs-artifacts-restart-1.0.0.jar` chain, including
+  the pending 1.0.90 countdown, before replacing GoldClaim 1.0.90 with a backup.
+  Built by `scripts/hosted/Build-ChampionshipRestart.ps1`.
+
 ## Armour visibility login sync (v1.1.41)
 
 - `artifacts/gangscosmetics-2.0.5.jar`: SHA-256

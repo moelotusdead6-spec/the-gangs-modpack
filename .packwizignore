@@ -28,6 +28,7 @@ tmp/
 /replay_pid*.log
 /config/Discord-Integration.toml
 /config/gangsgems-kofi-token.txt
+/config/goldclaim-hall-of-fame-webhook.txt
 /DiscordIntegration-Data/
 scripts/
 docs/

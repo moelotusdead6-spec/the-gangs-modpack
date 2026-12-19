@@ -6,7 +6,7 @@ hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 
 [[files]]
 file = "ARTIFACTS.md"
-hash = "e3270bee6e34f22b1e2609cd6a8f7b294aab553f36071667bec0aa986d1bd9b8"
+hash = "4b0ba5596e6532c6523b0dd10cfb8cfccce688de40e746c1602f85eba5f966b6"
 
 [[files]]
 file = "README.md"
@@ -46,7 +46,7 @@ hash = "248ff992dfccb27464043a0e98e8b0c5b5c19bfeada412d23c67284bcc0e8a84"
 
 [[files]]
 file = "config/artifacts/common.json5"
-hash = "4e16799c1e0c12035f0623375f4723d37d406910cb5d87b37d56ddccd8fbeb69"
+hash = "dc980474176962c6bf0ab6d9fefe42219ac718ba4a4412af5d1213ec8a8d6816"
 
 [[files]]
 file = "config/bcc.json"
@@ -207,7 +207,7 @@ hash = "d95278d2dca24c4fbe5249b1c7aac5e382935a6279b975f1874487b5787f644d"
 
 [[files]]
 file = "config/paxi/datapacks/gangs_fixes/data/artifacts/loot_tables/entities/mimic.json"
-hash = "2934615da50c558581d4669e9b579f39aac18b0895f2494a6fb35779c2ee752f"
+hash = "3a1775f73bdb8db8dd49b565142cfe2ab89f2541e2de6402c74651eb1b4d3b0e"
 
 [[files]]
 file = "config/paxi/datapacks/gangs_fixes/data/c/tags/items/glass_blocks.json"
@@ -1782,6 +1782,11 @@ metafile = true
 [[files]]
 file = "mods/item-obliterator-direct.pw.toml"
 hash = "5dbbebb1be98bfa055096c70fcbf668553b736ad2f9d20a5ff2d2cafc40968c1"
+metafile = true
+
+[[files]]
+file = "mods/itemzoomer.pw.toml"
+hash = "f77b994fb0ec8f928f3cd177ae119f16bd9085108cae8cbb5136d9bc31158b3d"
 metafile = true
 
 [[files]]
