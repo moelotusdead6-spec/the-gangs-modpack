@@ -28,6 +28,14 @@
     "event_large": {
       "chance": 0,
       "lootTables": ["gangs:events/reward"]
+    },
+    "mimic_pokemon_large": {
+      "chance": 0,
+      "lootTables": ["artifacts:entities/mimic"]
+    },
+    "mimic_alex_large": {
+      "chance": 0,
+      "lootTables": ["artifacts:entities/mimic"]
     }
   },
   "defaultPools": ["rsw_chests"],
@@ -43,8 +51,16 @@
     },
     {
       "match": "label:large",
-      "pools": ["event_large"],
+      "pools": ["event_large", "mimic_pokemon_large"],
       "obtainable": true
+    },
+    {
+      "match": "mob_*_large",
+      "pools": ["event_large"]
+    },
+    {
+      "match": "mob_alexscaves_*_large",
+      "pools": ["event_large", "mimic_alex_large"]
     }
   ]
 }

@@ -19,6 +19,93 @@
     {
       "rolls": 1,
       "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "gangsboots:boots_of_swiftness",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {"type": "minecraft:item", "name": "artifacts:whoopee_cushion", "weight": 10},
+        {"type": "minecraft:item", "name": "artifacts:umbrella", "weight": 10},
+        {"type": "minecraft:item", "name": "artifacts:novelty_drinking_hat", "weight": 10},
+        {"type": "minecraft:item", "name": "artifacts:cowboy_hat", "weight": 10},
+        {"type": "minecraft:item", "name": "artifacts:anglers_hat", "weight": 10},
+        {"type": "minecraft:item", "name": "artifacts:villager_hat", "weight": 10},
+        {"type": "minecraft:item", "name": "artifacts:snorkel", "weight": 10},
+        {"type": "minecraft:item", "name": "artifacts:flippers", "weight": 10},
+        {"type": "minecraft:item", "name": "artifacts:snowshoes", "weight": 10},
+        {"type": "minecraft:item", "name": "artifacts:kitty_slippers", "weight": 10},
+        {"type": "minecraft:item", "name": "artifacts:running_shoes", "weight": 10},
+        {"type": "minecraft:item", "name": "artifacts:aqua_dashers", "weight": 10},
+        {"type": "minecraft:item", "name": "artifacts:rooted_boots", "weight": 10},
+        {"type": "minecraft:item", "name": "artifacts:bunny_hoppers", "weight": 5},
+        {"type": "minecraft:item", "name": "artifacts:panic_necklace", "weight": 5},
+        {"type": "minecraft:item", "name": "artifacts:night_vision_goggles", "weight": 5},
+        {"type": "minecraft:item", "name": "artifacts:universal_attractor", "weight": 5},
+        {"type": "minecraft:item", "name": "artifacts:antidote_vessel", "weight": 5},
+        {"type": "minecraft:item", "name": "artifacts:cross_necklace", "weight": 5},
+        {"type": "minecraft:item", "name": "artifacts:obsidian_skull", "weight": 5},
+        {"type": "minecraft:item", "name": "artifacts:scarf_of_invisibility", "weight": 5},
+        {"type": "minecraft:item", "name": "artifacts:chorus_totem", "weight": 5},
+        {"type": "minecraft:item", "name": "artifacts:charm_of_sinking", "weight": 5},
+        {"type": "minecraft:item", "name": "artifacts:digging_claws", "weight": 5},
+        {"type": "minecraft:item", "name": "artifacts:steadfast_spikes", "weight": 5},
+        {"type": "minecraft:item", "name": "artifacts:cloud_in_a_bottle", "weight": 2},
+        {"type": "minecraft:item", "name": "artifacts:lucky_scarf", "weight": 2},
+        {"type": "minecraft:item", "name": "artifacts:superstitious_hat", "weight": 2},
+        {"type": "minecraft:item", "name": "artifacts:golden_hook", "weight": 2},
+        {"type": "minecraft:item", "name": "artifacts:helium_flamingo", "weight": 2},
+        {"type": "minecraft:item", "name": "artifacts:pickaxe_heater", "weight": 2}
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {"type": "minecraft:item", "name": "artifacts:whoopee_cushion", "weight": 10},
+        {"type": "minecraft:item", "name": "artifacts:umbrella", "weight": 10},
+        {"type": "minecraft:item", "name": "artifacts:novelty_drinking_hat", "weight": 10},
+        {"type": "minecraft:item", "name": "artifacts:cowboy_hat", "weight": 10},
+        {"type": "minecraft:item", "name": "artifacts:anglers_hat", "weight": 10},
+        {"type": "minecraft:item", "name": "artifacts:villager_hat", "weight": 10},
+        {"type": "minecraft:item", "name": "artifacts:snorkel", "weight": 10},
+        {"type": "minecraft:item", "name": "artifacts:flippers", "weight": 10},
+        {"type": "minecraft:item", "name": "artifacts:snowshoes", "weight": 10},
+        {"type": "minecraft:item", "name": "artifacts:kitty_slippers", "weight": 10},
+        {"type": "minecraft:item", "name": "artifacts:running_shoes", "weight": 10},
+        {"type": "minecraft:item", "name": "artifacts:aqua_dashers", "weight": 10},
+        {"type": "minecraft:item", "name": "artifacts:rooted_boots", "weight": 10},
+        {"type": "minecraft:item", "name": "artifacts:bunny_hoppers", "weight": 5},
+        {"type": "minecraft:item", "name": "artifacts:panic_necklace", "weight": 5},
+        {"type": "minecraft:item", "name": "artifacts:night_vision_goggles", "weight": 5},
+        {"type": "minecraft:item", "name": "artifacts:universal_attractor", "weight": 5},
+        {"type": "minecraft:item", "name": "artifacts:antidote_vessel", "weight": 5},
+        {"type": "minecraft:item", "name": "artifacts:cross_necklace", "weight": 5},
+        {"type": "minecraft:item", "name": "artifacts:obsidian_skull", "weight": 5},
+        {"type": "minecraft:item", "name": "artifacts:scarf_of_invisibility", "weight": 5},
+        {"type": "minecraft:item", "name": "artifacts:chorus_totem", "weight": 5},
+        {"type": "minecraft:item", "name": "artifacts:charm_of_sinking", "weight": 5},
+        {"type": "minecraft:item", "name": "artifacts:digging_claws", "weight": 5},
+        {"type": "minecraft:item", "name": "artifacts:steadfast_spikes", "weight": 5},
+        {"type": "minecraft:item", "name": "artifacts:cloud_in_a_bottle", "weight": 2},
+        {"type": "minecraft:item", "name": "artifacts:lucky_scarf", "weight": 2},
+        {"type": "minecraft:item", "name": "artifacts:superstitious_hat", "weight": 2},
+        {"type": "minecraft:item", "name": "artifacts:golden_hook", "weight": 2},
+        {"type": "minecraft:item", "name": "artifacts:helium_flamingo", "weight": 2},
+        {"type": "minecraft:item", "name": "artifacts:pickaxe_heater", "weight": 2}
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
 {"type": "minecraft:item", "name": "simplymore:ascended_idol"},
         {"type": "minecraft:item", "name": "simplymore:black_pearl"},
         {"type": "minecraft:item", "name": "simplymore:boas_fang"},
@@ -139,35 +226,6 @@
           "name": "a_man_with_plushies:plush_box",
           "functions": [{"function": "minecraft:set_count", "count": 3}]
         }
-      ]
-    },
-    {
-      "rolls": {"type": "minecraft:uniform", "min": 10, "max": 12},
-      "entries": [
-        {"type": "minecraft:item", "name": "mythicmetals:tin_ingot", "weight": 10},
-        {"type": "minecraft:item", "name": "mythicmetals:bronze_ingot", "weight": 10},
-        {"type": "minecraft:item", "name": "mythicmetals:silver_ingot", "weight": 10},
-        {"type": "minecraft:item", "name": "mythicmetals:steel_ingot", "weight": 10},
-        {"type": "minecraft:item", "name": "mythicmetals:manganese_ingot", "weight": 10},
-        {"type": "minecraft:item", "name": "mythicmetals:osmium_ingot", "weight": 10},
-        {"type": "minecraft:item", "name": "mythicmetals:aquarium_ingot", "weight": 10},
-        {"type": "minecraft:item", "name": "mythicmetals:banglum_ingot", "weight": 10},
-        {"type": "minecraft:item", "name": "mythicmetals:quadrillum_ingot", "weight": 10},
-        {"type": "minecraft:item", "name": "mythicmetals:kyber_ingot", "weight": 10},
-        {"type": "minecraft:item", "name": "mythicmetals:adamantite_ingot", "weight": 6},
-        {"type": "minecraft:item", "name": "mythicmetals:carmot_ingot", "weight": 6},
-        {"type": "minecraft:item", "name": "mythicmetals:midas_gold_ingot", "weight": 6},
-        {"type": "minecraft:item", "name": "mythicmetals:mythril_ingot", "weight": 6},
-        {"type": "minecraft:item", "name": "mythicmetals:orichalcum_ingot", "weight": 6},
-        {"type": "minecraft:item", "name": "mythicmetals:palladium_ingot", "weight": 6},
-        {"type": "minecraft:item", "name": "mythicmetals:platinum_ingot", "weight": 6},
-        {"type": "minecraft:item", "name": "mythicmetals:prometheum_ingot", "weight": 6},
-        {"type": "minecraft:item", "name": "mythicmetals:runite_ingot", "weight": 6},
-        {"type": "minecraft:item", "name": "mythicmetals:stormyx_ingot", "weight": 6},
-        {"type": "minecraft:item", "name": "mythicmetals:durasteel_ingot", "weight": 2},
-        {"type": "minecraft:item", "name": "mythicmetals:hallowed_ingot", "weight": 2},
-        {"type": "minecraft:item", "name": "mythicmetals:celestium_ingot", "weight": 2},
-        {"type": "minecraft:item", "name": "mythicmetals:metallurgium_ingot", "weight": 1}
       ]
     },
     {

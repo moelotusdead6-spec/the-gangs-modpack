@@ -45,6 +45,10 @@ file = "config/antixray.toml"
 hash = "248ff992dfccb27464043a0e98e8b0c5b5c19bfeada412d23c67284bcc0e8a84"
 
 [[files]]
+file = "config/artifacts/common.json5"
+hash = "4e16799c1e0c12035f0623375f4723d37d406910cb5d87b37d56ddccd8fbeb69"
+
+[[files]]
 file = "config/bcc.json"
 hash = "d5fe406368e27abebf69930effee725fd4836e16178da9ebcfc944d08e869733"
 
@@ -138,7 +142,7 @@ hash = "9a49e12fd53f5b37b74c0a98d88062ad15d039cf49ca85b42369baf6cb506215"
 
 [[files]]
 file = "config/gangsplushies/rules.json"
-hash = "328640f9a7dff1d2202366003b5afa16768909b2bb1363f29c06c934447d5e2f"
+hash = "b338166269c8ed9d4d0539a59df65972367fac978022ba5c8b7ba438d0871a06"
 
 [[files]]
 file = "config/gangstrials.json"
@@ -200,6 +204,10 @@ hash = "131bc6931a6e4747da6ac925be23e5dfb598021365d0dcc5cf79a56dcad9c345"
 [[files]]
 file = "config/paxi/datapacks/gangs_fixes/data/alexsmobs/recipes/mimicream_repair_recipe.json"
 hash = "d95278d2dca24c4fbe5249b1c7aac5e382935a6279b975f1874487b5787f644d"
+
+[[files]]
+file = "config/paxi/datapacks/gangs_fixes/data/artifacts/loot_tables/entities/mimic.json"
+hash = "2934615da50c558581d4669e9b579f39aac18b0895f2494a6fb35779c2ee752f"
 
 [[files]]
 file = "config/paxi/datapacks/gangs_fixes/data/c/tags/items/glass_blocks.json"
@@ -543,7 +551,7 @@ hash = "1b36be33c8276868a8754e394d3b10dacfd18839923a84da20afded95195fe16"
 
 [[files]]
 file = "config/paxi/datapacks/gangs_kits/data/gangs/loot_tables/events/reward.json"
-hash = "1f0c2fc3f288dfc754ca67ec3bc28b6f08cb07835494c63f162cdf21dabd4de3"
+hash = "a41bf5c6cc377ad87be9206cead1c30df3da7c24c2aaffeb552c67535c9aa659"
 
 [[files]]
 file = "config/paxi/datapacks/gangs_kits/data/gangs/loot_tables/kits/monthly.json"
@@ -1249,6 +1257,11 @@ metafile = true
 [[files]]
 file = "mods/armor-3d.pw.toml"
 hash = "ff7edaf9ff1b4e337dfea031b9302284dcb03d02a86173656cae394d172f3eb9"
+metafile = true
+
+[[files]]
+file = "mods/artifacts-direct.pw.toml"
+hash = "f858d258ad8325e9cd5c67d08f9f9dc525f85b42ceeeb7d50efeed6f58b4b5bf"
 metafile = true
 
 [[files]]

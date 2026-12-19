@@ -36,7 +36,7 @@ packwiz-installer.jar
 packwiz.json
 artifacts/goldclaim-1.0.26.jar
 artifacts/*.bak*
-artifacts/
+/artifacts/
 artifacts/gangsboots-1.0.3.jar
 artifacts/goldclaim-1.0.9.jar
 artifacts/goldclaim-1.0.10.jar

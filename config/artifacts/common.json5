@@ -1,0 +1,12 @@
+{
+  "artifactRarity": 10000.0,
+  "everlastingBeefChance": 0.0,
+  "entityEquipmentChance": 0.0,
+  "archaeologyChance": 0.0,
+  "campsite": {
+    "count": 1,
+    "mimicChance": 0.001,
+    "useModdedChests": false,
+    "allowLightSources": false
+  }
+}

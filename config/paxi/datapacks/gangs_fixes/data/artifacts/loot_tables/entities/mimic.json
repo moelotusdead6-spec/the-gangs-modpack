@@ -1,0 +1,53 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "gangsplushies:plushie",
+          "functions": [
+            {
+              "function": "gangsplushies:roll_plushie",
+              "pool": "rsw_chests"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.002
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "gangsplushies:plushie",
+          "weight": 10,
+          "functions": [
+            {
+              "function": "gangsplushies:roll_plushie",
+              "pool": "mimic_pokemon_large"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "gangsplushies:plushie",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "gangsplushies:roll_plushie",
+              "pool": "mimic_alex_large"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
