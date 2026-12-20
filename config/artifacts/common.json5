@@ -4,7 +4,7 @@
   "entityEquipmentChance": 0.0,
   "archaeologyChance": 0.0,
   "campsite": {
-    "count": 1,
+    "count": 20,
     "mimicChance": 0.25,
     "useModdedChests": false,
     "allowLightSources": false

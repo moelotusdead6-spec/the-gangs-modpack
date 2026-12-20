@@ -6,7 +6,7 @@ hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 
 [[files]]
 file = "ARTIFACTS.md"
-hash = "66f6a232b2be920dc41e873e893b94fea2752e61f332671a0bb6a8522c77d05c"
+hash = "7b9562f39752ebab8a2461cf691847a454a4568ea3eac1f0e0f12a098c8fc628"
 
 [[files]]
 file = "README.md"
@@ -46,7 +46,7 @@ hash = "248ff992dfccb27464043a0e98e8b0c5b5c19bfeada412d23c67284bcc0e8a84"
 
 [[files]]
 file = "config/artifacts/common.json5"
-hash = "dc980474176962c6bf0ab6d9fefe42219ac718ba4a4412af5d1213ec8a8d6816"
+hash = "9fe7749877e0f5e9e848d3f2e0f6229a95e233e22238dc65b6a1b41bfe8b6028"
 
 [[files]]
 file = "config/bcc.json"
@@ -204,6 +204,14 @@ hash = "131bc6931a6e4747da6ac925be23e5dfb598021365d0dcc5cf79a56dcad9c345"
 [[files]]
 file = "config/paxi/datapacks/gangs_fixes/data/alexsmobs/recipes/mimicream_repair_recipe.json"
 hash = "d95278d2dca24c4fbe5249b1c7aac5e382935a6279b975f1874487b5787f644d"
+
+[[files]]
+file = "config/paxi/datapacks/gangs_fixes/data/artifacts/loot_tables/chests/campsite_barrel.json"
+hash = "c6e148a7d5323678ac3dd47e1b4462814bb9c39831f393ec8126f529ecc73e85"
+
+[[files]]
+file = "config/paxi/datapacks/gangs_fixes/data/artifacts/loot_tables/chests/campsite_chest.json"
+hash = "c3804a33529a28f6778f0694ae98da11805aab38ce2664884c0f71eb7f7745ee"
 
 [[files]]
 file = "config/paxi/datapacks/gangs_fixes/data/artifacts/loot_tables/entities/mimic.json"

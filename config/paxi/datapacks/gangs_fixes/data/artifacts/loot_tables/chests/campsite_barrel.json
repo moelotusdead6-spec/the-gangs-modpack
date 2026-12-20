@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.7}],
+      "entries": [
+        {"type": "minecraft:item", "name": "minecraft:torch", "weight": 2, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 8, "max": 24}}]},
+        {"type": "minecraft:item", "name": "minecraft:arrow", "weight": 2, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 6, "max": 16}}]},
+        {"type": "minecraft:item", "name": "minecraft:cod", "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 4, "max": 16}}]},
+        {"type": "minecraft:item", "name": "minecraft:salmon", "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 4, "max": 16}}]},
+        {"type": "minecraft:item", "name": "minecraft:bone", "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 10}}]},
+        {"type": "minecraft:item", "name": "minecraft:paper", "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 4, "max": 16}}]},
+        {"type": "minecraft:item", "name": "minecraft:wheat", "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 4, "max": 16}}]},
+        {"type": "minecraft:item", "name": "minecraft:coal", "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 4, "max": 16}}]},
+        {"type": "minecraft:item", "name": "minecraft:raw_iron", "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 8}}]},
+        {"type": "minecraft:item", "name": "minecraft:iron_ingot", "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 4}}]},
+        {"type": "minecraft:loot_table", "name": "artifacts:chests/campsite_barrel/tnt"},
+        {"type": "minecraft:loot_table", "name": "artifacts:chests/campsite_barrel/cobwebs"},
+        {"type": "minecraft:loot_table", "name": "artifacts:chests/campsite_barrel/crops"},
+        {"type": "minecraft:loot_table", "name": "artifacts:chests/campsite_barrel/food"},
+        {"type": "minecraft:loot_table", "name": "artifacts:chests/campsite_barrel/cobblestone"},
+        {"type": "minecraft:loot_table", "name": "artifacts:chests/campsite_barrel/rails"},
+        {"type": "minecraft:loot_table", "name": "artifacts:chests/campsite_barrel/minecarts"}
+      ]
+    }
+  ],
+  "random_sequence": "artifacts:chests/campsite_barrel"
+}

@@ -1,5 +1,18 @@
 # Updating The Gangs Modpack
 
+## Busier caves (v1.1.44)
+
+Underground campsites are about 20 times more common after the next server
+restart. They appear only in newly generated terrain: new `/wild` chunks and
+RSW after its next reset. One in four campsite chests is still a Mimic.
+
+Campsite chests now hold cave supplies: one or two iron-tier gear rolls
+(iron tools and armour, chainmail, shield or bow), torches, arrows, food, coal
+and iron, a rare golden apple and a 1 in 10 chance of a regular plushie.
+Campsite barrels hold one cave-supply roll most of the time. Diamond gear,
+loose diamonds, enchanted golden apples and metal blocks no longer appear in
+campsite loot. This is a server-side change; no client action is needed.
+
 ## Mob plushies (v1.1.42)
 
 After the server update, close Minecraft and press Play in your auto-updating

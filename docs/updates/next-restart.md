@@ -1,3 +1,42 @@
+# Campsite loot and frequency (campsite-loot-1, armed 2026-12-20)
+
+Artifacts underground campsites go from `campsite.count` 1 to 20 attempts per
+chunk; `mimicChance` stays 0.25. Before the bump, the stock campsite chest and
+barrel loot is replaced so campsites (per-player via Lootr) are not a supplies
+faucet. Server-only: no client pack update needed.
+
+- `gangs_fixes/data/artifacts/loot_tables/chests/campsite_chest.json`: 1–2
+  iron-tier gear rolls, 2–4 supply rolls (torches, arrows, food, coal, raw
+  iron, iron ingots, string, ladders), 3% golden apple, 10% regular RSW
+  plushie (`gangsplushies:roll_plushie`, pool `rsw_chests`). No diamonds,
+  diamond gear, enchanted golden apples, metal blocks, artifacts or books.
+- `.../campsite_barrel.json`: 70% chance of one cave-supply entry; the stock
+  gems, ingots and ores sub-tables (raw metal blocks) are removed.
+- The count applies only to newly generated chunks: new `/wild` terrain and
+  RSW after its next reset.
+
+`artifacts/gangs-campsite-restart-1.jar` (SHA-256
+`96f459e64eb30b5bc5cbdf1345efe67825178aa19eb0384ffb90a372fff8ac0a`) checks
+the predecessor `gangs-hall-of-fame-fix-restart-1.0.93.jar` and helper
+`gangs-blood-moon-restart-1.0.81-r4.jar` hashes. Under the world lock it
+requires the applied 1.0.93 journal, GoldClaim 1.0.93, the rebalanced Mimic
+loot and `mimicChance` 0.25, installs both loot files, backs up the original
+config to `backups/campsite-loot-1/originals`, and edits only
+`campsite.count`. It accepts count 20 on later boots (Cloth rewrites the
+file) and then hands off to the 1.0.93 launcher.
+
+Verification: the packaged launcher test passed (journals, world lock,
+GoldClaim, config and loot preflight, install, backup, replay, Cloth rewrite
+and hand-off). A local Fabric 0.19.5 smoke boot through
+`java -jar gangs-campsite-restart-1.jar` installed the files, passed both
+launchers' checks, reached `Done` with no Artifacts loot-table errors and
+stopped cleanly; a replay boot was a no-op. In-game loot rolls were not
+confirmed locally; verify at the first live campsite.
+
+Rollback: restore `backups/campsite-loot-1/originals/config/artifacts/common.json5`,
+delete the two `chests/` loot files and select
+`gangs-hall-of-fame-fix-restart-1.0.93.jar` again.
+
 # Armour visibility login sync (armed 2026-12-12)
 
 Cosmetics 2.0.5 includes the joining player's saved mask in the login sync.

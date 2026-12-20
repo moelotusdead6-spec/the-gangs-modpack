@@ -1,0 +1,60 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "name": "gear",
+      "rolls": {"type": "minecraft:uniform", "min": 1, "max": 2},
+      "entries": [
+        {"type": "minecraft:item", "name": "minecraft:iron_pickaxe", "weight": 6},
+        {"type": "minecraft:item", "name": "minecraft:iron_axe", "weight": 3},
+        {"type": "minecraft:item", "name": "minecraft:iron_shovel", "weight": 3},
+        {"type": "minecraft:item", "name": "minecraft:iron_sword", "weight": 3},
+        {"type": "minecraft:item", "name": "minecraft:iron_helmet", "weight": 2},
+        {"type": "minecraft:item", "name": "minecraft:iron_chestplate", "weight": 2},
+        {"type": "minecraft:item", "name": "minecraft:iron_leggings", "weight": 2},
+        {"type": "minecraft:item", "name": "minecraft:iron_boots", "weight": 2},
+        {"type": "minecraft:item", "name": "minecraft:chainmail_helmet"},
+        {"type": "minecraft:item", "name": "minecraft:chainmail_chestplate"},
+        {"type": "minecraft:item", "name": "minecraft:chainmail_leggings"},
+        {"type": "minecraft:item", "name": "minecraft:chainmail_boots"},
+        {"type": "minecraft:item", "name": "minecraft:shield", "weight": 2},
+        {"type": "minecraft:item", "name": "minecraft:bow", "weight": 2}
+      ]
+    },
+    {
+      "name": "supplies",
+      "rolls": {"type": "minecraft:uniform", "min": 2, "max": 4},
+      "entries": [
+        {"type": "minecraft:item", "name": "minecraft:torch", "weight": 6, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 8, "max": 24}}]},
+        {"type": "minecraft:item", "name": "minecraft:arrow", "weight": 5, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 6, "max": 16}}]},
+        {"type": "minecraft:item", "name": "minecraft:bread", "weight": 4, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 6}}]},
+        {"type": "minecraft:item", "name": "minecraft:cooked_beef", "weight": 3, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 5}}]},
+        {"type": "minecraft:item", "name": "minecraft:baked_potato", "weight": 3, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 3, "max": 8}}]},
+        {"type": "minecraft:item", "name": "minecraft:coal", "weight": 4, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 3, "max": 8}}]},
+        {"type": "minecraft:item", "name": "minecraft:raw_iron", "weight": 3, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 6}}]},
+        {"type": "minecraft:item", "name": "minecraft:iron_ingot", "weight": 2, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 4}}]},
+        {"type": "minecraft:item", "name": "minecraft:string", "weight": 2, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 6}}]},
+        {"type": "minecraft:item", "name": "minecraft:ladder", "weight": 2, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 4, "max": 12}}]}
+      ]
+    },
+    {
+      "name": "golden_apple",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.03}],
+      "entries": [{"type": "minecraft:item", "name": "minecraft:golden_apple"}]
+    },
+    {
+      "name": "plushie",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.1}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "gangsplushies:plushie",
+          "functions": [{"function": "gangsplushies:roll_plushie", "pool": "rsw_chests"}]
+        }
+      ]
+    }
+  ],
+  "random_sequence": "artifacts:chests/campsite_chest"
+}

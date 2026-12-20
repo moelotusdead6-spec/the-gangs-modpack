@@ -1,5 +1,18 @@
 # Published Artifacts
 
+## Campsite loot and frequency (campsite-loot-1)
+
+- `artifacts/gangs-campsite-restart-1.jar`: SHA-256
+  `96f459e64eb30b5bc5cbdf1345efe67825178aa19eb0384ffb90a372fff8ac0a`.
+  Embeds the trimmed `artifacts:chests/campsite_chest` (SHA-256
+  `c3804a33529a28f6778f0694ae98da11805aab38ce2664884c0f71eb7f7745ee`) and
+  `artifacts:chests/campsite_barrel` (SHA-256
+  `c6e148a7d5323678ac3dd47e1b4462814bb9c39831f393ec8126f529ecc73e85`) loot
+  overrides for `gangs_fixes`, and sets Artifacts `campsite.count` 1 → 20
+  (`mimicChance` stays 0.25). Requires the applied GoldClaim 1.0.93 journal,
+  then hands off to `gangs-hall-of-fame-fix-restart-1.0.93.jar`.
+  Built by `scripts/hosted/Build-CampsiteRestart.ps1`.
+
 ## Hall of Fame boot fix (GoldClaim 1.0.93)
 
 - `artifacts/gangs-hall-of-fame-fix-restart-1.0.93.jar`: SHA-256
