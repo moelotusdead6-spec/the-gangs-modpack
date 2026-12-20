@@ -31,6 +31,13 @@ Neon Wall Wonders **17.0.0** adds 11 cat signs to the 87 existing signs. The
 new signs remain excluded from the Gang Shop and are not added to the existing
 Neon kit pool. Update the client pack before joining after the server restart.
 
+The client pack now shows neon signs flat and slot-sized in inventories,
+chests, REI, and the Rotating Rares menu. Restart the Minecraft client to
+pick up the pack update; placed signs are unchanged and no server restart
+is needed for the icon fix. Paxi loads the included `gangs_neon_icons`
+resource pack automatically. If the upstream sign models change, rebuild
+the GUI overrides with `scripts\Build-NeonGuiModels.ps1`.
+
 Created by oux_y using [CreativeMode.net](https://creativemode.net).
 The original, unmodified `neon-wall-wonders-gwbzt3mk.jar` is provided
 for free with its embedded notices preserved.

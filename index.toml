@@ -10,7 +10,7 @@ hash = "7b9562f39752ebab8a2461cf691847a454a4568ea3eac1f0e0f12a098c8fc628"
 
 [[files]]
 file = "README.md"
-hash = "af7122f800426c50299abc31ce926ec642b114a13b76eee1edf4d54e08777436"
+hash = "9e84b7170852979cda07c99ec01478d37b94f12cf4471a226dce40fbef8c62bb"
 
 [[files]]
 file = "config/EssentialCommands.properties"
@@ -852,6 +852,402 @@ hash = "baf7d0d6b05c0b0c8a371b0b90582754a281b59f61fcc9a5672ba3e80e3e7378"
 [[files]]
 file = "config/paxi/resourcepack_load_order.json"
 hash = "d0aaf3172f34275479f0669aa5b0a94b85788ae638f3062b948ec49d31c38293"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_arcade_alien.json"
+hash = "f633faddbfce93ad2f545238f80450c06dba095fa178b0bcd08c811994e0fc4d"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_bicycle.json"
+hash = "63d1c8e115a98e3b79bb67fa860916c193cab917c72797938960b8e7febecf45"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_burger.json"
+hash = "05bcfc5645bd12aa3dad33f46277fc10532648f3c39c017cb7065178633d8d5f"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_cactus.json"
+hash = "8e30b26702d584485a2cb6a843f36dafb91fe900121cccc969f3ca0adc1be53b"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_capture_orb.json"
+hash = "82ce7bf5b627f3abfe9ca37b5850b4e2303ae191ed454490ebe8f986ea4b650e"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_car.json"
+hash = "93c124d0b189f4b7a8aa514d2063c4a7cc98ef8e13fb922bf770bf22fca026bd"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_cat_black.json"
+hash = "326544c6a19e2b1cfb1a1f2e688bb16f0d474f30a55f517039a7addf6da54615"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_cat_calico.json"
+hash = "6a14369f15f5638c010f208aef4f92ad6f294e6069ccea7d5347c3a25f2124b6"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_cat_calico_tortoiseshell.json"
+hash = "e2223ef1a9ffbcb2cf8e90697828ea5ba28a5c1d691a8977f1238c909b749aa0"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_cat_gray_tabby.json"
+hash = "f0754eecca528a501c559d2fff07be2decaf651fd578349883d1fc1509baa638"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_cat_maine_coon.json"
+hash = "831e22769ad098b3de7c71956ab12c706e7904b6acc4ddc2aaa466a39fada456"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_cat_paw_art.json"
+hash = "e08f4286115e4ff4e5c27f1548511a1bb77753960d7acdb35a41a38201c27d29"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_cat_russian_blue.json"
+hash = "d43b97abd9e0e8fd3ae9e7b1758eadb075ecd5f48e8e3919f65efb2381d8e634"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_cat_siamese.json"
+hash = "8ce3b5f06ac33146976041b8ea7072f89fe13e0d179aa61599cd7be9c1aca186"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_cat_tabby.json"
+hash = "a7fbd6ebb8222600f016c7a7cf03949eda2efc30f1bbe68029c33bacb031b87a"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_cat_tuxedo.json"
+hash = "b9cb33afb861c060ceb375c6dcb775f2986b1f13b0e7bb41eec6b2b6268c2ec1"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_cat_white.json"
+hash = "2066edf9740006c55a38af323cf79aeab85e1cd6671e1d49dff86b734675ead9"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_chucky.json"
+hash = "4e2e6271be2e11e39b444c544d9654f82f44c89449651e3d625037e64d534ec8"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_coffee.json"
+hash = "264b52bda4c38cb835276616f59cecb543f76e425687c33e1933fed99df1dcae"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_companion_cube.json"
+hash = "eefd372f16a60d6a0b5ec8f23c878105434e90c56454d1c8ee37d339c9900750"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_controller.json"
+hash = "230031a72de577dd60f4570ce76cb5943e6bed7cc02346518ceb9629aa908240"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_crafting_tools.json"
+hash = "f8d01975a80489dc5662f269a17c5de07b3c197c40ec25e4981b3bffd2f8ed1a"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_crescent_moon.json"
+hash = "c857a809776cda09feb144b23789476a1830b7aff2b55a1f0854286753e81c07"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_crystal.json"
+hash = "19789284988eb9f116a090ce1636e009ad101005a3c8c57bf992a3f6e384cd54"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_darth_vader.json"
+hash = "35c46dedbd74cd993db6c262abc36133485144e9e70defa97866ef69ebacb31a"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_diamond_wealth.json"
+hash = "ab0c32c984d26c5dbf1fe742a32e2f2e0e2ef6524cae361af37f3aea777d81d5"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_dino_hatchling.json"
+hash = "abafacc9a41a870af901a9e731c5343c7f9d3b6b6b9a0975b4de0c95e4c49fc1"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_dollar_sign.json"
+hash = "0b2f9455674fe09e0f69719c454d0ed45f9f598edb6b0237a578c20b2c973a93"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_dragon.json"
+hash = "593e56cd161397dcea0473ac715c7a595a09b2dfec8b5a04f3ad525505f5658f"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_dragon_egg.json"
+hash = "a70d930a3dc9d213d744290996c0144c42947474876d1d9d82456598e3521ea4"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_dragon_ember.json"
+hash = "30bfdf1c31a6cc0f072cdd75dc200bd4b859c5f74207863767b05fdb05468472"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_dragon_frost.json"
+hash = "d4952598015141912082008108adde44f96e0ac3c12b3d89c7448a55cc85ea2c"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_dragon_void.json"
+hash = "b857d4ea8dfc0d212e4c9be6ad094a6f8b9eedb6ea7efaafcc7cd512a2f8bac8"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_drum.json"
+hash = "c64a39936fbf54170fc42c5931785ae31e8039dda4d8d5a4b45a11bbde65ef14"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_emerald_pickaxe.json"
+hash = "9862fd5423bea3f2018506203a4a99a66d0f3b7597806a6d344bee54218b9017"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_energy_sabers.json"
+hash = "6c5291cc4ee4f5ba8414fa9329556d2f653acdb8d2aa580b95d5cc46882d71a5"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_fish.json"
+hash = "57403b14ecb1fcbe7c5d95513208046f8c55c7889a9f895592dfc512f5038ebf"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_flame.json"
+hash = "3e6f8be68e067552864c3dfe8ac2afc0c6e5d8e20c6000a69b90056a02876dd2"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_fox.json"
+hash = "2f770f327d785c55f403510822b1d2cfd1ac6c18c56c223b632b512997312cb6"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_ghost.json"
+hash = "937113f0358a87993ae456bfbf865a5a54ed884f93bd9dabaee6a1a92c984f97"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_ghost_vacuum.json"
+hash = "86f74f5ba4143a81e7ecc8ee29bec0285d536aa1f2bc1d6c9ba61a71bc5a414b"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_ghostface.json"
+hash = "d7034fd89a309da86c43e4ed187ca76109edb67ae90571525916adad686352f5"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_gold_coins.json"
+hash = "999e94aff0123b2989c112d802d44e4a1e1bebccb94eeac3ba6b1c6ea11c4c79"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_golden_coin.json"
+hash = "851199d1ed3bb77831c65eb96a9572b614262a957d1fe11d6c94ca67f03bb667"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_guitar.json"
+hash = "def8e28e995abbcf42f837aed81535dace202cfe8f1e2040b86d49366274400f"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_health_pickup.json"
+hash = "3b678d83b3cb87996fc3f6afce38625f6207a2a058db88a45d3e760f0009f7b3"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_heart_relic.json"
+hash = "487e314e3e7cb65d24e6ac705014a915be4d513ab106e84897b6aeff916ba864"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_hero_emblem.json"
+hash = "5610dd45862a4226ccefc8c455c3e2dfa77e6d228731868d91f04e669cd05906"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_lightning.json"
+hash = "c258b965f75c3ebbcf4c734e1dffbebe095cde5bd0001fa0a653b2e483938fdf"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_lightsaber_blue.json"
+hash = "6e386a0ef654857f5841ee8a74f209b17f5cde7935bf712bda322e0cbf7d9a78"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_lightsaber_green.json"
+hash = "184bac7f8cd324e76b8355577750df01ab0c7047878eb1368728ae5d30ffd466"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_lightsaber_orange.json"
+hash = "1ac55b7cdb20b00ced7fb9c0e8073d335a0702347f4a75d8a766654ceb32a44f"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_lightsaber_purple.json"
+hash = "f6f998d2c77328a01a518bb024e8882f1c21b4764af5a9879c04777d1690a9b3"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_lightsaber_red.json"
+hash = "1afee568464c1cb91b3e58cc7ed839754bd4d45c0b041cab06769c82a7b1f67f"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_lightsaber_white.json"
+hash = "30f1f8600383234b90241fae38b27962f67cb28375987c574629ed8611e0eecc"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_lightsaber_yellow.json"
+hash = "0bdef32d9dc478c564eee8dea1657e095ecff594fa5901c4513014151fc73eb3"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_magical_flowers.json"
+hash = "c980f390110aa4ff960b1e5aaf9e1b65532e302b6a86191c73b88a2ff33d7fd5"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_maze_ghost.json"
+hash = "8ebe2a48f4d8e42e2512521274e9277504863cd01fed5f4e3c3c803be874cb10"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_mecha_head.json"
+hash = "c983b3a160e63eb5f504496cf0f51c3f9e9fae02aa10dcf9e8a44990c438602a"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_money_bag.json"
+hash = "d2e20708ad21993ec74ff1644b03197bfa69b56b023d41f1ec59b4d569f87f6d"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_motorcycle.json"
+hash = "b66d5447e6b76d2da75a32d0e6ee01bea16aa0d8c90a3554727079fd6a4aea65"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_mountains.json"
+hash = "004a844e2c10182eff339d405764781832c38be4f34da332f245890a0eff2f2c"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_mushroom.json"
+hash = "607a22753605eb2001af1c6eb0225b68a22375859a87cd5263473bcf5d6bc8e0"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_mushroom_cap.json"
+hash = "0a799383a782be328e1c57cd7cbbe01ea1538ba792077d4ebb4b4bd4703830e7"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_orbital_station.json"
+hash = "28f15990b09ebb03981f1d9d43686c9f09a9b56e84b4cac314b97b567c251a00"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_owl.json"
+hash = "80b4b4e7bbed2605beb1267adf3e328cfd74b6a85eec0235ae9a837da151058e"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_palm.json"
+hash = "7fd242402f80e35d16f186b0153171c55bda7c0fd86d60756b8d793d4130139d"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_pink_bow.json"
+hash = "9fcfef28a22415271c2d54baed17e2b09700a266c44d2ea4399184ff0595d007"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_pink_butterfly.json"
+hash = "575671dbb6625995e2215018de25e6f0bacddade28c94ea96dbdef900e163e15"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_pink_heart.json"
+hash = "125ddfab65a603103b17b26b2e20cbd78a3977a04382b99f0298ab247160373a"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_pink_roses.json"
+hash = "4c5ac1771a51c8fbb7844d4db1761d1cac34cfad6631ea7b1191dd3337b75b3c"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_pixel_monster.json"
+hash = "92e4db7c36daf5d99e9d23138ff6f609158df2311b92e9be44a0030d6b0919a7"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_pizza.json"
+hash = "44e1dc78dc4e4859ddff0e96375b3847d42fc5eb761d8e5773b978d4c5aad90a"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_planet.json"
+hash = "5bddf382312da001b29b5521fa3031581e61e7f0e763ff2033dd2eba773a278a"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_portal_pair.json"
+hash = "a187a960d664e220e23f7fcffde39d7f69f2a4fd3fe0c53c3e025e2a1b8595b3"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_potion.json"
+hash = "3cacb00094d275b0c9bdd96e9e571e400e848c1f63d0818e33d03bf399a7a638"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_power_mushroom.json"
+hash = "e726e54909280405ae21d0c9bd1732f187d9ec1549f7128aa4a5e9b487d34697"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_princess_tiara.json"
+hash = "85bdfa6ad9fe9ddf8c715cb031adea16124cca3d229ec856eb142f1456758e38"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_racing_visor.json"
+hash = "01c5277cb85a31f92ea13ee957842e62b061394dc94daeeb20e1d212e2b92500"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_raven_skull.json"
+hash = "d186453c3acf3cc3d05cacef49bb09e6cc1b204a7573ed085d3c659278fb1aa7"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_rocket.json"
+hash = "aafe238bc73f5cf7fac6c9fd912fd0f4b2b34de189dd06a408d7fbb7853ba6bc"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_rose.json"
+hash = "f689bce484950b2800ac8c561cdbb59465b8233d7f2541d71610c62fcfc3d996"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_scrooge_mcduck.json"
+hash = "675a2eb5590203ca4b92b11590d557929f536e578631d1a5eb750d0dbe0e4a01"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_shield.json"
+hash = "7b2f9de70c16e15bced8616cd7893ce53bb14a7339dcc4808dc94004b7673647"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_shuriken.json"
+hash = "4f305973bb9827a40f4f3473d0a7970110881f6651f2d62c4bb16277f1b14dfe"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_skull.json"
+hash = "4a9b5956139fc7456c9c080cf842103dc724c665969a41b3ab4869a3be1d3df3"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_space_visor.json"
+hash = "19c4a10429173ce15474427099c2a1ad55dc089fba6d088d2b0c8dff46dcef45"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_speed_ring.json"
+hash = "5f033466150de76829d06015fe06c2fbd6836947c8b4ce0841c0a1afc3cfadac"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_spirit_mask.json"
+hash = "75b994e3587d7b63da25a12172fafadbfbea5036fa1e672f8c989493a9575b4e"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_stack_of_cash.json"
+hash = "ff8444413c6fa80a959ac59e53c1156f5d5ecf32629a3ba94d92f3b35ccfb5e2"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_star.json"
+hash = "dea842eb86289916641261fb0e576abb175077c99c9ff65d0f15736af57a489c"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_sword.json"
+hash = "e40dbd2e2e4a9a3544cfc680d0a4c28debfbc2d10d6c2677af3fa5dfadd155fc"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_teddy_bear.json"
+hash = "2d7c6d9ce4b9c758d3b1b49923377db4761ee3732ba3c32b7f991237f63ea272"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_thunder_mouse.json"
+hash = "d8219cdd1ff6c834a3b567c06f5606c538e11830a1e6d394b5c66bdb4245b810"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_triforce.json"
+hash = "77b14071500013899b3bddd1b01e3d79eed1806877f20392d58aa0a595a47e4c"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_victory_crown.json"
+hash = "17da037e264177bc3b700d6ecdc9c7053f465909aa4084252969ffb9ecc52bb4"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_waves.json"
+hash = "813713a8f534386afc87133af60c60f1c1f1d92b96463aad5e3bdb02f31ad179"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/assets/neon-wall-wonders-gwbzt3mk/models/item/neon_wrist_computer.json"
+hash = "d227b83f2dd020fe52a1a337e0c0185c7b0fed1e624be047afc922ca058e7926"
+
+[[files]]
+file = "config/paxi/resourcepacks/gangs_neon_icons/pack.mcmeta"
+hash = "f94974867e40fee421ee94cc49cb89e955e9ac526b5e9fd554d727ebbb2286a7"
 
 [[files]]
 file = "config/randomcollections/config.json"

@@ -1,0 +1,9 @@
+{
+  "parent": "neon-wall-wonders-gwbzt3mk:block/neon_lightning",
+  "display": {
+    "gui": {
+      "rotation": [0, 0, 0],
+      "scale": [0.3125, 0.3125, 0.3125]
+    }
+  }
+}
