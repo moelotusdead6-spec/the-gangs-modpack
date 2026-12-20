@@ -11,12 +11,12 @@ public class HallOfFameTest {
     private static final UUID STEVE = UUID.fromString("8667ba71-b85a-4004-af54-457a9734eed7");
 
     @Test
-    public void previewUsesFiveEmbedsWithNoMentionParsingOrPlainText() {
+    public void previewIncludesNeonAndBothBossEmbedsWithoutMentionParsing() {
         var payload = HallOfFame.payload(HallOfFame.previewEmbeds());
         assertFalse(payload.has("content"));
         assertTrue(payload.getAsJsonObject("allowed_mentions").getAsJsonArray("parse").isEmpty());
         var embeds = payload.getAsJsonArray("embeds");
-        assertEquals(5, embeds.size());
+        assertEquals(8, embeds.size());
         assertEquals("\uD83E\uDDF8 LARGE PLUSHIE PULLED!", embeds.get(0).getAsJsonObject().get("title").getAsString());
         assertEquals(0xF5B942, embeds.get(0).getAsJsonObject().get("color").getAsInt());
         assertTrue(embeds.get(0).getAsJsonObject().getAsJsonObject("thumbnail").get("url").getAsString().endsWith("/64"));
@@ -32,6 +32,16 @@ public class HallOfFameTest {
         var champion = embeds.get(4).getAsJsonObject();
         assertEquals("\uD83D\uDC51 CHAMPION CROWNED!", champion.get("title").getAsString());
         assertTrue(champion.getAsJsonObject("image").get("url").getAsString().endsWith("/" + STEVE + "/256"));
+        var neon = embeds.get(5).getAsJsonObject();
+        assertEquals(0x00F5FF, neon.get("color").getAsInt());
+        assertTrue(neon.get("description").getAsString().contains("Neon Space Visor"));
+        assertTrue(neon.getAsJsonObject("thumbnail").get("url").getAsString().endsWith("/" + STEVE + "/64"));
+        var repeat = embeds.get(6).getAsJsonObject();
+        var first = embeds.get(7).getAsJsonObject();
+        assertTrue(repeat.get("title").getAsString().contains("BOSS DEFEATED"));
+        assertTrue(first.get("title").getAsString().contains("FIRST KILL"));
+        assertNotEquals(repeat.get("color"), first.get("color"));
+        assertTrue(first.getAsJsonArray("fields").toString().contains("Alex (sample)"));
     }
 
     @Test
@@ -45,6 +55,10 @@ public class HallOfFameTest {
         assertFalse(embeds.contains("@everyone"));
         var pull = HallOfFame.pullEmbed(ChampionshipService.Category.LARGE_PLUSHIE, STEVE, "Steve", "@here **").toString();
         assertFalse(pull.contains("@here"));
+        var boss = HallOfFame.bossEmbed(STEVE, "@everyone", "@here", true, List.of("@everyone")).toString();
+        var rotation = HallOfFame.rotationEmbed("@here", List.of("@everyone")).toString();
+        assertFalse(boss.contains("@everyone") || boss.contains("@here"));
+        assertFalse(rotation.contains("@everyone") || rotation.contains("@here"));
     }
 
     @Test

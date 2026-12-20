@@ -38,6 +38,10 @@ final class HallOfFame implements AutoCloseable {
     private static final int GOLD = 0xF5B942;
     private static final int PURPLE = 0x8B5CF6;
     private static final int BLUE = 0x3498DB;
+    private static final int CYAN = 0x00F5FF;
+    private static final int PINK = 0xFF36D3;
+    private static final int CRIMSON = 0xA82139;
+    private static final int FIRST_KILL = 0xF37930;
     private static final String[] MEDALS = {"\uD83E\uDD47", "\uD83E\uDD48", "\uD83E\uDD49"};
     private static final Duration TIMEOUT = Duration.ofSeconds(5);
     private static final long MINUTE = TimeUnit.MINUTES.toNanos(1);
@@ -57,7 +61,7 @@ final class HallOfFame implements AutoCloseable {
 
     HallOfFame(Path config) {
         this.config = config;
-        submit(this::load);
+        if (!testScope()) submit(this::load);
     }
 
     static final class RateLimit {
@@ -97,10 +101,7 @@ final class HallOfFame implements AutoCloseable {
     }
 
     void pull(ServerPlayerEntity player, List<ItemStack> items) {
-        if (this.endpoint == null || GoldClaimMod.isTestingWorld(player.getServerWorld())) return;
-        UUID uuid = player.getUuid();
-        long now = System.nanoTime();
-        if (!this.pulls.allows(uuid, now)) return;
+        if (testScope() || this.endpoint == null || GoldClaimMod.isTestingWorld(player.getServerWorld())) return;
         ChampionshipService.Reward best = null;
         ChampionshipService.Category category = null;
         ItemStack bestStack = null;
@@ -125,11 +126,35 @@ final class HallOfFame implements AutoCloseable {
         }
         if (best == null) return;
         String item = itemName(best, bestStack);
-        var embeds = List.of(pullEmbed(category, uuid, player.getGameProfile().getName(), item));
+        announcePlayer(player.getUuid(), pullEmbed(category, player.getUuid(), player.getGameProfile().getName(), item));
+    }
+
+    static boolean testScope() {
+        return Boolean.getBoolean("goldclaim.hallOfFame.testScope");
+    }
+
+    void neon(ServerPlayerEntity player, String item) {
+        if (testScope()) return;
+        announcePlayer(player.getUuid(), neonEmbed(player.getUuid(), player.getGameProfile().getName(), item));
+    }
+
+    void boss(ServerPlayerEntity player, String boss, boolean first, List<String> assists) {
+        if (testScope()) return;
+        announcePlayer(player.getUuid(), bossEmbed(player.getUuid(), player.getGameProfile().getName(), boss, first, assists));
+    }
+
+    void rotation(String pool, List<String> active) {
+        if (testScope() || this.endpoint == null) return;
+        send(List.of(rotationEmbed(pool, active)));
+    }
+
+    private void announcePlayer(UUID uuid, JsonObject embed) {
+        long now = System.nanoTime();
+        if (this.endpoint == null || !this.pulls.allows(uuid, now)) return;
         if (submit(() -> {
             URI url = this.endpoint;
             if (url != null && this.sentPulls.allows(uuid, System.nanoTime())) {
-                post(url, embeds);
+                post(url, List.of(embed));
                 this.sentPulls.posted(uuid, System.nanoTime());
             }
         })) {
@@ -153,7 +178,7 @@ final class HallOfFame implements AutoCloseable {
         };
     }
 
-    private static String titleCase(String id) {
+    static String titleCase(String id) {
         return String.join(" ", java.util.Arrays.stream(id.split("_"))
             .filter(part -> !part.isEmpty())
             .map(part -> part.substring(0, 1).toUpperCase(Locale.ROOT) + part.substring(1)).toList());
@@ -162,7 +187,7 @@ final class HallOfFame implements AutoCloseable {
     record Standing(String uuid, String name, int points) {}
 
     void sessionEnd(String event, List<Map.Entry<String, ChampionshipService.Standing>> board, boolean finale) {
-        if (this.endpoint == null) return;
+        if (testScope() || this.endpoint == null) return;
         var top = board.stream().limit(3)
             .map(entry -> new Standing(entry.getKey(), entry.getValue().name, entry.getValue().points)).toList();
         send(sessionEmbeds(event, top, finale));
@@ -195,6 +220,11 @@ final class HallOfFame implements AutoCloseable {
     }
 
     int preview(ServerCommandSource source) {
+        if (testScope()) {
+            source.sendFeedback(() -> Text.literal("[Hall of Fame] Test scope: built " + previewEmbeds().size()
+                + " samples without sending to Discord."), false);
+            return 1;
+        }
         long now = System.nanoTime();
         if (this.lastPreview != null && now - this.lastPreview < MINUTE) {
             source.sendError(Text.literal("[Hall of Fame] Wait one minute between previews."));
@@ -205,7 +235,7 @@ final class HallOfFame implements AutoCloseable {
             URI url = this.endpoint;
             boolean posted = url != null && post(url, previewEmbeds());
             source.getServer().execute(() -> {
-                if (posted) source.sendFeedback(() -> Text.literal("[Hall of Fame] Posted all five sample embeds."), false);
+                if (posted) source.sendFeedback(() -> Text.literal("[Hall of Fame] Posted all eight sample embeds."), false);
                 else source.sendError(Text.literal("[Hall of Fame] Preview failed. Check the webhook config and server log."));
             });
         })) {
@@ -225,7 +255,41 @@ final class HallOfFame implements AutoCloseable {
         return List.of(pullEmbed(ChampionshipService.Category.LARGE_PLUSHIE, sample, "Steve (sample)", "Large Pikachu"),
             pullEmbed(ChampionshipService.Category.RARE_ARTIFACT, sample, "Steve (sample)", "Cloud in a Bottle"),
             pullEmbed(ChampionshipService.Category.GANG_SWORD, sample, "Steve (sample)", "Skymeteor Sword"),
-            session.get(0), session.get(1));
+            session.get(0), session.get(1),
+            neonEmbed(sample, "Steve (sample)", "Neon Space Visor"),
+            bossEmbed(sample, "Steve (sample)", "Night Lich", false, List.of()),
+            bossEmbed(sample, "Steve (sample)", "Guardian of Gaia", true, List.of("Alex (sample)")));
+    }
+
+    static JsonObject neonEmbed(UUID player, String name, String item) {
+        var neon = embed("\u26A1 NEON SIGN FOUND!", safe(name, 80) + " found **" + safe(item, 180)
+            + "** in RSW loot.", CYAN);
+        avatar(neon, "thumbnail", player, 64);
+        var footer = new JsonObject();
+        footer.addProperty("text", "\uD83E\uDE77 RSW Neon Collection");
+        neon.add("footer", footer);
+        return neon;
+    }
+
+    static JsonObject rotationEmbed(String pool, List<String> active) {
+        String names = active.isEmpty() ? "None active" : String.join("\n",
+            active.stream().map(item -> "\u2022 **" + safe(item, 180) + "**").toList());
+        return embed("\u26A1 Weekly RSW Rares: " + safe(pool, 80), names, PINK);
+    }
+
+    static JsonObject bossEmbed(UUID player, String name, String boss, boolean first, List<String> assists) {
+        var defeat = embed(first ? "\uD83D\uDD25 FIRST KILL!" : "\uD83D\uDC80 BOSS DEFEATED!",
+            safe(name, 80) + " defeated **" + safe(boss, 180) + "**.", first ? FIRST_KILL : CRIMSON);
+        avatar(defeat, "thumbnail", player, 64);
+        if (!assists.isEmpty()) {
+            var fields = new JsonArray();
+            var field = new JsonObject();
+            field.addProperty("name", "Fought alongside");
+            field.addProperty("value", String.join(", ", assists.stream().limit(20).map(playerName -> safe(playerName, 32)).toList()));
+            fields.add(field);
+            defeat.add("fields", fields);
+        }
+        return defeat;
     }
 
     static JsonObject pullEmbed(ChampionshipService.Category category, UUID player, String name, String item) {

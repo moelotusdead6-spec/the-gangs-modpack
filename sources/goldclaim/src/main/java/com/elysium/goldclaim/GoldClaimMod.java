@@ -348,7 +348,9 @@ implements ModInitializer {
 
     public void onInitialize() {
         INSTANCE = this;
+        RareRotation.register();
         NeonChestLoot.register();
+        BossHallOfFame.register();
         if (hasBetterEnd()) {
             RswEndBiomeSource.registerCodec();
         }
