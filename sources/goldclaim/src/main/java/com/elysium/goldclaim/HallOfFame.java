@@ -46,6 +46,7 @@ final class HallOfFame implements AutoCloseable {
     private static final String[] MEDALS = {"\uD83E\uDD47", "\uD83E\uDD48", "\uD83E\uDD49"};
     private static final Duration TIMEOUT = Duration.ofSeconds(5);
     private static final long MINUTE = TimeUnit.MINUTES.toNanos(1);
+    private static final String DEFAULT_STEVE_UUID = "c06f89064c8a49119c29ea1dbd1aab82";
 
     private final Path config;
     private final LongSupplier clock;
@@ -226,11 +227,16 @@ final class HallOfFame implements AutoCloseable {
         if (!finale || top.isEmpty() || top.get(0).points() <= 0) return List.of(board);
         Standing winner = top.get(0);
         var crown = embed("\uD83D\uDC51 CHAMPION CROWNED!", safe(winner.name(), 80) + " \u2022 " + winner.points() + " points", GOLD);
+        UUID winnerId = null;
         try {
-            avatar(crown, "image", UUID.fromString(winner.uuid()), 256);
+            if (winner.uuid() != null) {
+                var parsed = UUID.fromString(winner.uuid());
+                if (parsed.toString().equalsIgnoreCase(winner.uuid())) winnerId = parsed;
+            }
         } catch (IllegalArgumentException failure) {
-            LOGGER.warn("Could not add the Hall of Fame champion avatar: invalid stored UUID.");
+            // Older or malformed standings may not contain a usable UUID.
         }
+        avatar(crown, "image", winnerId, 256);
         return List.of(board, crown);
     }
 
@@ -328,8 +334,10 @@ final class HallOfFame implements AutoCloseable {
     }
 
     private static void avatar(JsonObject embed, String field, UUID uuid, int size) {
+        if (uuid == null) LOGGER.warn("Using the default Hall of Fame avatar: missing or invalid player UUID.");
+        String identity = uuid == null ? DEFAULT_STEVE_UUID : uuid.toString().replace("-", "");
         var image = new JsonObject();
-        image.addProperty("url", "https://mc-heads.net/avatar/" + uuid + "/" + size);
+        image.addProperty("url", "https://minotar.net/helm/" + identity + "/" + size);
         embed.add(field, image);
     }
 

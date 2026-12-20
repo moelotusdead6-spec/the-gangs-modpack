@@ -16,6 +16,7 @@ import org.junit.Test;
 
 public class HallOfFameTest {
     private static final UUID STEVE = UUID.fromString("8667ba71-b85a-4004-af54-457a9734eed7");
+    private static final String STEVE_AVATAR = "https://minotar.net/helm/8667ba71b85a4004af54457a9734eed7";
 
     @Test
     public void previewIncludesNeonAndBothBossEmbedsWithoutMentionParsing() {
@@ -38,17 +39,35 @@ public class HallOfFameTest {
         assertEquals("65 points", standings.get(0).getAsJsonObject().get("value").getAsString());
         var champion = embeds.get(4).getAsJsonObject();
         assertEquals("\uD83D\uDC51 CHAMPION CROWNED!", champion.get("title").getAsString());
-        assertTrue(champion.getAsJsonObject("image").get("url").getAsString().endsWith("/" + STEVE + "/256"));
+        assertEquals(STEVE_AVATAR + "/256", champion.getAsJsonObject("image").get("url").getAsString());
         var neon = embeds.get(5).getAsJsonObject();
         assertEquals(0x00F5FF, neon.get("color").getAsInt());
         assertTrue(neon.get("description").getAsString().contains("Neon Space Visor"));
-        assertTrue(neon.getAsJsonObject("thumbnail").get("url").getAsString().endsWith("/" + STEVE + "/64"));
+        assertEquals(STEVE_AVATAR + "/64", neon.getAsJsonObject("thumbnail").get("url").getAsString());
         var repeat = embeds.get(6).getAsJsonObject();
         var first = embeds.get(7).getAsJsonObject();
         assertTrue(repeat.get("title").getAsString().contains("BOSS DEFEATED"));
         assertTrue(first.get("title").getAsString().contains("FIRST KILL"));
         assertNotEquals(repeat.get("color"), first.get("color"));
         assertTrue(first.getAsJsonArray("fields").toString().contains("Alex (sample)"));
+    }
+
+    @Test
+    public void bossAvatarUsesUuidEvenWhenPlayerNameEndsWithUnderscores() {
+        var boss = HallOfFame.bossEmbed(UUID.fromString("a5d6c28d-5974-4114-bc04-df74a8fc54e4"),
+            "Xander_____", "Wither", false, List.of());
+        assertEquals("https://minotar.net/helm/a5d6c28d59744114bc04df74a8fc54e4/64",
+            boss.getAsJsonObject("thumbnail").get("url").getAsString());
+    }
+
+    @Test
+    public void championWithUnusableUuidGetsDefaultAvatarWithoutNameLookup() {
+        for (String id : new String[] {null, "", "1-1-1-1-1"}) {
+            var winner = new HallOfFame.Standing(id, "Xander_____", 50);
+            var champion = HallOfFame.sessionEmbeds("Final", List.of(winner), true).get(1);
+            assertEquals("https://minotar.net/helm/c06f89064c8a49119c29ea1dbd1aab82/256",
+                champion.getAsJsonObject("image").get("url").getAsString());
+        }
     }
 
     @Test

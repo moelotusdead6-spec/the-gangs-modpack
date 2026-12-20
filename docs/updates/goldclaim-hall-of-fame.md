@@ -12,7 +12,9 @@ artifacts, then swords. Completed real sessions post the top three using the
 in-game ranking; the designated final also crowns the winner if anyone scored.
 These are event-wide announcements, independent of player pull cooldowns.
 Discord delivery is best-effort: a full queue or failed request never holds up
-loot or scoring and is not retried. Avatar images use `mc-heads.net`.
+loot or scoring and is not retried. Avatar images use Minotar with the player's
+Minecraft UUID, not their username. Minotar serves a default head when a skin
+is unavailable; embeds with a missing or invalid UUID request the default head directly.
 
 ## 1.0.93 boot fix
 
