@@ -21,6 +21,7 @@ import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.function.LongSupplier;
 import java.util.regex.Pattern;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.command.ServerCommandSource;
@@ -47,6 +48,7 @@ final class HallOfFame implements AutoCloseable {
     private static final long MINUTE = TimeUnit.MINUTES.toNanos(1);
 
     private final Path config;
+    private final LongSupplier clock;
     private final ThreadPoolExecutor worker = new ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS,
         new ArrayBlockingQueue<>(64), task -> {
             Thread thread = new Thread(task, "GoldClaim Hall of Fame");
@@ -60,8 +62,14 @@ final class HallOfFame implements AutoCloseable {
     private HttpClient client;
 
     HallOfFame(Path config) {
-        this.config = config;
+        this(config, System::nanoTime, null);
         if (!testScope()) submit(this::load);
+    }
+
+    HallOfFame(Path config, LongSupplier clock, URI endpoint) {
+        this.config = config;
+        this.clock = clock;
+        this.endpoint = endpoint;
     }
 
     static final class RateLimit {
@@ -140,7 +148,14 @@ final class HallOfFame implements AutoCloseable {
 
     void boss(ServerPlayerEntity player, String boss, boolean first, List<String> assists) {
         if (testScope()) return;
-        announcePlayer(player.getUuid(), bossEmbed(player.getUuid(), player.getGameProfile().getName(), boss, first, assists));
+        announceBoss(player.getUuid(), player.getGameProfile().getName(), boss, first, assists);
+    }
+
+    void announceBoss(UUID player, String name, String boss, boolean first, List<String> assists) {
+        if (this.endpoint == null) return;
+        var embed = bossEmbed(player, name, boss, first, assists);
+        if (first) send(List.of(embed));
+        else announcePlayer(player, embed);
     }
 
     void rotation(String pool, List<String> active) {
@@ -149,13 +164,13 @@ final class HallOfFame implements AutoCloseable {
     }
 
     private void announcePlayer(UUID uuid, JsonObject embed) {
-        long now = System.nanoTime();
+        long now = this.clock.getAsLong();
         if (this.endpoint == null || !this.pulls.allows(uuid, now)) return;
         if (submit(() -> {
             URI url = this.endpoint;
-            if (url != null && this.sentPulls.allows(uuid, System.nanoTime())) {
+            if (url != null && this.sentPulls.allows(uuid, this.clock.getAsLong())) {
                 post(url, List.of(embed));
-                this.sentPulls.posted(uuid, System.nanoTime());
+                this.sentPulls.posted(uuid, this.clock.getAsLong());
             }
         })) {
             this.pulls.posted(uuid, now);

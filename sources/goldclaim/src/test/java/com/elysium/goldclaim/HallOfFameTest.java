@@ -2,8 +2,15 @@ package com.elysium.goldclaim;
 
 import static org.junit.Assert.*;
 
+import com.google.gson.JsonParser;
+import com.sun.net.httpserver.HttpServer;
+import java.net.InetSocketAddress;
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import org.junit.Test;
 
@@ -72,6 +79,38 @@ public class HallOfFameTest {
         assertTrue(cooldown.allows(alex, start));
         assertFalse(cooldown.allows(STEVE, start + minute - 1));
         assertTrue(cooldown.allows(STEVE, start + minute));
+    }
+
+    @Test
+    public void firstKillPostsInsideCooldownWithoutConsumingTheNormalAllowance() throws Exception {
+        var received = new LinkedBlockingQueue<String>();
+        var webhook = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        webhook.createContext("/", request -> {
+            try (request) {
+                var body = new String(request.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+                request.sendResponseHeaders(204, -1);
+                received.add(JsonParser.parseString(body).getAsJsonObject().getAsJsonArray("embeds")
+                    .get(0).getAsJsonObject().get("title").getAsString());
+            }
+        });
+        webhook.start();
+        var uri = URI.create("http://127.0.0.1:" + webhook.getAddress().getPort());
+        var alex = new UUID(0, 1);
+        try (var hall = new HallOfFame(Path.of("unused"), () -> 100L, uri)) {
+            hall.announceBoss(STEVE, "Steve", "Wither", false, List.of());
+            hall.announceBoss(STEVE, "Steve", "Wither", false, List.of());
+            hall.announceBoss(STEVE, "Steve", "Night Lich", true, List.of());
+            hall.announceBoss(STEVE, "Steve", "Night Lich", false, List.of());
+            hall.announceBoss(alex, "Alex", "Wither", true, List.of());
+            hall.announceBoss(alex, "Alex", "Wither", false, List.of());
+
+            assertEquals("\uD83D\uDC80 BOSS DEFEATED!", received.poll(5, TimeUnit.SECONDS));
+            assertEquals("\uD83D\uDD25 FIRST KILL!", received.poll(5, TimeUnit.SECONDS));
+            assertEquals("\uD83D\uDD25 FIRST KILL!", received.poll(5, TimeUnit.SECONDS));
+            assertEquals("\uD83D\uDC80 BOSS DEFEATED!", received.poll(5, TimeUnit.SECONDS));
+        } finally {
+            webhook.stop(0);
+        }
     }
 
     @Test
