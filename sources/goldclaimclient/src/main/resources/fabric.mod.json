@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "goldclaimclient",
+  "version": "${version}",
+  "name": "GoldClaim Collection Log",
+  "description": "Client-side themed Collection Log screen for GoldClaim.",
+  "authors": [
+    "Elysium Days"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "main": [
+      "com.elysium.goldclaimclient.GoldClaimClientItems"
+    ],
+    "client": [
+      "com.elysium.goldclaimclient.GoldClaimClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.15.11",
+    "minecraft": "1.20.1",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "goldclaim": "*"
+  }
+}

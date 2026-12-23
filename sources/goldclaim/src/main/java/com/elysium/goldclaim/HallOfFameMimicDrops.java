@@ -28,6 +28,7 @@ public final class HallOfFameMimicDrops implements Consumer<ItemStack> {
     public void announce() {
         if (this.announced || this.rewards.isEmpty()) return;
         this.announced = true;
-        GoldClaimMod.announceHallOfFamePull(this.player, this.rewards);
+        RecordingPipeline.record(new RecordingPipeline.Rewards(this.player, RecordingPipeline.RewardSource.MIMIC_ROLL,
+            this.rewards), false);
     }
 }

@@ -596,14 +596,21 @@ final class ChampionshipService {
     // ---- Commands ------------------------------------------------------------------------------------------
 
     void register(CommandDispatcher<ServerCommandSource> dispatcher) {
-        dispatcher.register(CommandManager.literal("halloffame")
-            .requires(ChampionshipService::isAdmin)
-            .then(CommandManager.literal("test").executes(ctx -> {
+        var previews = CommandManager.literal("test").executes(ctx -> {
+            String types = String.join(", ", java.util.Arrays.stream(HallOfFame.Preview.values())
+                .map(type -> type.command).toList());
+            ctx.getSource().sendFeedback(() -> Text.literal("[Hall of Fame] Preview types: " + types), false);
+            return 1;
+        });
+        for (var type : HallOfFame.Preview.values()) {
+            previews.then(CommandManager.literal(type.command).executes(ctx -> {
                 HallOfFame hall = GoldClaimMod.hallOfFame();
-                if (hall != null) return hall.preview(ctx.getSource());
+                if (hall != null) return hall.preview(ctx.getSource(), type);
                 ctx.getSource().sendError(Text.literal("[Hall of Fame] Announcements are not running."));
                 return 0;
-            })));
+            }));
+        }
+        dispatcher.register(CommandManager.literal("halloffame").requires(ChampionshipService::isAdmin).then(previews));
         LiteralArgumentBuilder<ServerCommandSource> root = CommandManager.literal("event")
             .executes(ctx -> this.status(ctx.getSource(), this.real))
             .then(CommandManager.literal("status").executes(ctx -> this.status(ctx.getSource(), this.real)))
@@ -726,8 +733,11 @@ final class ChampionshipService {
             }
             default -> { }
         }
-        scope.save();
+        boolean saved = scope.save();
         Session session = scope.store.session;
+        if (saved) {
+            RecordingPipeline.record(new RecordingPipeline.EventStart(scope.eventName(), leadIn), scope.test);
+        }
         LOGGER.info("Championship {} session {} started by {} (final={}, lead-in {} ms, interval {} ms, end title {}).",
             scope.label, session.id, source.getName(), finalSession, leadIn, scope.intervalMs,
             endTitle == null ? "<config>" : "'" + endTitle + "'");

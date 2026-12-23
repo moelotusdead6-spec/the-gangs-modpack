@@ -45,6 +45,10 @@ public final class BossHallOfFame {
 
     private BossHallOfFame() {}
 
+    static Map<String, String> catalog() {
+        return BOSSES;
+    }
+
     static void register() {
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             if (!HallOfFame.testScope()) {
@@ -62,7 +66,9 @@ public final class BossHallOfFame {
         String id = Registries.ENTITY_TYPE.getId(entity.getType()).toString();
         String name = BOSSES.get(id);
         List<String> assists = List.of();
-        if (entity instanceof GaiaGuardianAccess gaia) {
+        // The @Pseudo accessor only exists when Botania is present; referencing it otherwise throws IllegalClassLoadError.
+        if ("botania:doppleganger".equals(id) && FabricLoader.getInstance().isModLoaded("botania")
+                && entity instanceof GaiaGuardianAccess gaia) {
             if (gaia.goldclaim$isHardMode()) {
                 id += "/hard";
                 name = "Guardian of Gaia II";
@@ -84,15 +90,18 @@ public final class BossHallOfFame {
             }
         }
         if (name == null) return;
-        var state = history(player);
-        boolean first = state.record(player.getUuid(), id);
-        var hall = GoldClaimMod.hallOfFame();
-        if (hall != null) hall.boss(player, name, first, assists);
+        RecordingPipeline.record(new RecordingPipeline.Boss(player, id, name, assists), false);
     }
 
     static History history(ServerPlayerEntity player) {
         return player.getServer().getOverworld().getPersistentStateManager()
             .getOrCreate(History::new, History::new, DATA);
+    }
+
+    /** Hall of Fame kill ids (including "/hard" variants) already on record for this player. */
+    static List<String> kills(ServerPlayerEntity player) {
+        if (HallOfFame.testScope() || player.getServer() == null) return List.of();
+        return List.copyOf(history(player).entries.getCompound(player.getUuid().toString()).getKeys());
     }
 
     static final class History extends PersistentState {

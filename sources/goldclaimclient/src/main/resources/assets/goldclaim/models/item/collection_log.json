@@ -1,0 +1,47 @@
+{
+  "credit": "GoldClaim Collection Log - layered from collection-log-book-cover-v2-256",
+  "texture_size": [256, 256],
+  "textures": {
+    "atlas": "goldclaim:item/collection_log",
+    "particle": "goldclaim:item/collection_log"
+  },
+  "elements": [
+    {"name": "back_cover", "from": [2, 1, 6.5], "to": [14, 15, 7.5], "faces": {
+      "north": {"uv": [10, 12, 16, 16], "texture": "#atlas"}, "south": {"uv": [10, 12, 16, 16], "texture": "#atlas"}, "east": {"uv": [10, 12, 16, 16], "texture": "#atlas"}, "west": {"uv": [10, 12, 16, 16], "texture": "#atlas"}, "up": {"uv": [10, 12, 16, 16], "texture": "#atlas"}, "down": {"uv": [10, 12, 16, 16], "texture": "#atlas"}}},
+    {"name": "page_block", "from": [2.6, 1.6, 7.5], "to": [13.6, 14.4, 9.5], "faces": {
+      "east": {"uv": [4, 10, 10, 16], "rotation": 90, "texture": "#atlas"},
+      "west": {"uv": [10, 12, 16, 16], "texture": "#atlas"},
+      "up": {"uv": [4, 10, 10, 16], "texture": "#atlas"},
+      "down": {"uv": [4, 10, 10, 16], "texture": "#atlas"}}},
+    {"name": "front_cover", "from": [2, 1, 9.5], "to": [14, 15, 10.5], "faces": {
+      "south": {"uv": [0, 0, 10, 10], "texture": "#atlas"},
+      "north": {"uv": [10, 12, 16, 16], "texture": "#atlas"},
+      "east": {"uv": [10, 12, 16, 16], "texture": "#atlas"}, "west": {"uv": [10, 12, 16, 16], "texture": "#atlas"}, "up": {"uv": [10, 12, 16, 16], "texture": "#atlas"}, "down": {"uv": [10, 12, 16, 16], "texture": "#atlas"}}},
+    {"name": "spine", "from": [1.2, 1, 6.5], "to": [2, 15, 10.5], "faces": {
+      "west": {"uv": [3, 10, 4, 16], "texture": "#atlas"},
+      "east": {"uv": [10, 12, 16, 16], "texture": "#atlas"},
+      "north": {"uv": [10, 12, 16, 16], "texture": "#atlas"}, "south": {"uv": [10, 12, 16, 16], "texture": "#atlas"}, "up": {"uv": [10, 12, 16, 16], "texture": "#atlas"}, "down": {"uv": [10, 12, 16, 16], "texture": "#atlas"}}},
+    {"name": "corner_cap", "from": [1.8, 0.8, 10.5], "to": [4, 3, 11.1], "faces": {
+      "north": {"uv": [0, 10, 3, 13], "texture": "#atlas"}, "south": {"uv": [0, 10, 3, 13], "texture": "#atlas"}, "east": {"uv": [0, 10, 3, 13], "texture": "#atlas"}, "west": {"uv": [0, 10, 3, 13], "texture": "#atlas"}, "up": {"uv": [0, 10, 3, 13], "texture": "#atlas"}, "down": {"uv": [0, 10, 3, 13], "texture": "#atlas"}}},
+    {"name": "corner_cap", "from": [12, 0.8, 10.5], "to": [14.2, 3, 11.1], "faces": {
+      "north": {"uv": [0, 10, 3, 13], "texture": "#atlas"}, "south": {"uv": [0, 10, 3, 13], "texture": "#atlas"}, "east": {"uv": [0, 10, 3, 13], "texture": "#atlas"}, "west": {"uv": [0, 10, 3, 13], "texture": "#atlas"}, "up": {"uv": [0, 10, 3, 13], "texture": "#atlas"}, "down": {"uv": [0, 10, 3, 13], "texture": "#atlas"}}},
+    {"name": "corner_cap", "from": [1.8, 13, 10.5], "to": [4, 15.2, 11.1], "faces": {
+      "north": {"uv": [0, 10, 3, 13], "texture": "#atlas"}, "south": {"uv": [0, 10, 3, 13], "texture": "#atlas"}, "east": {"uv": [0, 10, 3, 13], "texture": "#atlas"}, "west": {"uv": [0, 10, 3, 13], "texture": "#atlas"}, "up": {"uv": [0, 10, 3, 13], "texture": "#atlas"}, "down": {"uv": [0, 10, 3, 13], "texture": "#atlas"}}},
+    {"name": "corner_cap", "from": [12, 13, 10.5], "to": [14.2, 15.2, 11.1], "faces": {
+      "north": {"uv": [0, 10, 3, 13], "texture": "#atlas"}, "south": {"uv": [0, 10, 3, 13], "texture": "#atlas"}, "east": {"uv": [0, 10, 3, 13], "texture": "#atlas"}, "west": {"uv": [0, 10, 3, 13], "texture": "#atlas"}, "up": {"uv": [0, 10, 3, 13], "texture": "#atlas"}, "down": {"uv": [0, 10, 3, 13], "texture": "#atlas"}}},
+    {"name": "g_bevel_shadow", "from": [5.3, 4.2, 10.55], "to": [11.3, 11.2, 10.8], "faces": {
+      "south": {"uv": [10, 6, 16, 12], "texture": "#atlas"}}},
+    {"name": "g_raised_gold", "from": [5, 4.5, 10.8], "to": [11, 11.5, 11.05], "faces": {
+      "south": {"uv": [10, 0, 16, 6], "texture": "#atlas"}}}
+  ],
+  "display": {
+    "gui": {"rotation": [18, -28, 0], "translation": [0, 0, 0], "scale": [0.92, 0.92, 0.92]},
+    "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.5, 0.5, 0.5]},
+    "fixed": {"rotation": [0, 0, 0], "translation": [0, 0, -1], "scale": [0.9, 0.9, 0.9]},
+    "head": {"rotation": [0, 180, 0], "translation": [0, 13, 7], "scale": [1, 1, 1]},
+    "thirdperson_righthand": {"rotation": [0, 0, 0], "translation": [0, 3, 1], "scale": [0.55, 0.55, 0.55]},
+    "thirdperson_lefthand": {"rotation": [0, 0, 0], "translation": [0, 3, 1], "scale": [0.55, 0.55, 0.55]},
+    "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [1.13, 3.2, 1.13], "scale": [0.45, 0.45, 0.45]},
+    "firstperson_lefthand": {"rotation": [0, -90, 25], "translation": [1.13, 3.2, 1.13], "scale": [0.45, 0.45, 0.45]}
+  }
+}

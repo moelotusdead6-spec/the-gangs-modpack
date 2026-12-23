@@ -8,6 +8,8 @@ import java.net.InetSocketAddress;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -20,17 +22,18 @@ public class HallOfFameTest {
 
     @Test
     public void previewIncludesNeonAndBothBossEmbedsWithoutMentionParsing() {
-        var payload = HallOfFame.payload(HallOfFame.previewEmbeds());
+        var previews = Arrays.stream(HallOfFame.Preview.values()).map(HallOfFame::previewEmbed).toList();
+        var payload = HallOfFame.payload(previews);
         assertFalse(payload.has("content"));
         assertTrue(payload.getAsJsonObject("allowed_mentions").getAsJsonArray("parse").isEmpty());
         var embeds = payload.getAsJsonArray("embeds");
-        assertEquals(8, embeds.size());
-        assertEquals("\uD83E\uDDF8 LARGE PLUSHIE PULLED!", embeds.get(0).getAsJsonObject().get("title").getAsString());
+        assertEquals(10, embeds.size());
+        assertEquals("[PREVIEW] \uD83E\uDDF8 LARGE PLUSHIE PULLED!", embeds.get(0).getAsJsonObject().get("title").getAsString());
         assertEquals(0xF5B942, embeds.get(0).getAsJsonObject().get("color").getAsInt());
         assertTrue(embeds.get(0).getAsJsonObject().getAsJsonObject("thumbnail").get("url").getAsString().endsWith("/64"));
-        assertEquals("\u2728 RARE PULL!", embeds.get(1).getAsJsonObject().get("title").getAsString());
+        assertEquals("[PREVIEW] \u2728 RARE PULL!", embeds.get(1).getAsJsonObject().get("title").getAsString());
         assertEquals(0x8B5CF6, embeds.get(1).getAsJsonObject().get("color").getAsInt());
-        assertEquals("\u2694\uFE0F SPECIAL SWORD!", embeds.get(2).getAsJsonObject().get("title").getAsString());
+        assertEquals("[PREVIEW] \u2694\uFE0F SPECIAL SWORD!", embeds.get(2).getAsJsonObject().get("title").getAsString());
         assertEquals(0x3498DB, embeds.get(2).getAsJsonObject().get("color").getAsInt());
         var standings = embeds.get(3).getAsJsonObject().getAsJsonArray("fields");
         assertEquals("\uD83E\uDD47 Steve (sample)", standings.get(0).getAsJsonObject().get("name").getAsString());
@@ -38,7 +41,7 @@ public class HallOfFameTest {
         assertTrue(standings.get(2).getAsJsonObject().get("name").getAsString().startsWith("\uD83E\uDD49 "));
         assertEquals("65 points", standings.get(0).getAsJsonObject().get("value").getAsString());
         var champion = embeds.get(4).getAsJsonObject();
-        assertEquals("\uD83D\uDC51 CHAMPION CROWNED!", champion.get("title").getAsString());
+        assertEquals("[PREVIEW] \uD83D\uDC51 CHAMPION CROWNED!", champion.get("title").getAsString());
         assertEquals(STEVE_AVATAR + "/256", champion.getAsJsonObject("image").get("url").getAsString());
         var neon = embeds.get(5).getAsJsonObject();
         assertEquals(0x00F5FF, neon.get("color").getAsInt());
@@ -50,6 +53,21 @@ public class HallOfFameTest {
         assertTrue(first.get("title").getAsString().contains("FIRST KILL"));
         assertNotEquals(repeat.get("color"), first.get("color"));
         assertTrue(first.getAsJsonArray("fields").toString().contains("Alex (sample)"));
+    }
+
+    @Test
+    public void onlyRealEventStartsReachTheRecordingConsumer() {
+        var start = new RecordingPipeline.EventStart("@everyone: Holiday Drop", 300_000);
+        var recorded = new ArrayList<RecordingPipeline.Event>();
+        RecordingPipeline.dispatch(start, true, false, recorded::add);
+        RecordingPipeline.dispatch(start, false, true, recorded::add);
+        RecordingPipeline.dispatch(start, false, false, recorded::add);
+        assertEquals(List.of(start), recorded);
+        var embed = HallOfFame.eventStartEmbed(start.name(), start.leadMillis());
+        String text = embed.get("description").getAsString();
+        assertTrue(text.contains("Holiday Drop"));
+        assertFalse(text.contains("@everyone"));
+        assertTrue(text.contains("First drop in "));
     }
 
     @Test

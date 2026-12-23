@@ -21,6 +21,7 @@ import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 import java.util.regex.Pattern;
 import net.minecraft.item.ItemStack;
@@ -164,6 +165,50 @@ final class HallOfFame implements AutoCloseable {
         send(List.of(rotationEmbed(pool, active)));
     }
 
+    void eventStart(String name, long leadMillis) {
+        if (this.endpoint != null) send(List.of(eventStartEmbed(name, leadMillis)));
+    }
+
+    boolean priority(JsonObject embed, Consumer<Boolean> completion) {
+        if (testScope() || this.endpoint == null) {
+            completion.accept(false);
+            return false;
+        }
+        return submit(() -> {
+            URI url = this.endpoint;
+            boolean posted = url != null && post(url, List.of(embed));
+            completion.accept(posted);
+        });
+    }
+
+    static JsonObject welcomeEmbed(UUID player, String name, boolean returning) {
+        JsonObject welcome = embed(returning ? "Welcome Back!" : "Welcome to The Gangs!",
+            returning ? "Good to have you back, **" + safe(name, 80) + "**. Your next adventure is waiting."
+                : "A new face joins the crew: **" + safe(name, 80) + "**. Make yourself at home!",
+            GOLD);
+        avatar(welcome, "thumbnail", player, 64);
+        return welcome;
+    }
+
+    static JsonObject kitStreakEmbed(UUID player, String name, int streak) {
+        JsonObject notice = embed("\uD83D\uDCE6 Weekly Kit Streak!",
+            safe(name, 80) + " claimed a weekly kit for **" + streak + " consecutive weeks**.", GOLD);
+        avatar(notice, "thumbnail", player, 64);
+        return notice;
+    }
+
+    static JsonObject serverMilestoneEmbed(String milestone, long count) {
+        return embed("\uD83C\uDFC6 Server Milestone!",
+            "The server reached **" + count + " " + safe(milestone, 80) + "**.", PURPLE);
+    }
+
+    static JsonObject eventStartEmbed(String name, long leadMillis) {
+        String timing = leadMillis > 0
+            ? "\nFirst drop in " + ChampionshipService.formatDuration(leadMillis) + "."
+            : "";
+        return embed("Event Starting", safe(name, 120) + timing, PURPLE);
+    }
+
     private void announcePlayer(UUID uuid, JsonObject embed) {
         long now = this.clock.getAsLong();
         if (this.endpoint == null || !this.pulls.allows(uuid, now)) return;
@@ -240,10 +285,11 @@ final class HallOfFame implements AutoCloseable {
         return List.of(board, crown);
     }
 
-    int preview(ServerCommandSource source) {
+    int preview(ServerCommandSource source, Preview type) {
         if (testScope()) {
-            source.sendFeedback(() -> Text.literal("[Hall of Fame] Test scope: built " + previewEmbeds().size()
-                + " samples without sending to Discord."), false);
+            previewEmbed(type);
+            source.sendFeedback(() -> Text.literal("[Hall of Fame] Test scope: built " + type.command
+                + " without sending to Discord."), false);
             return 1;
         }
         long now = System.nanoTime();
@@ -254,9 +300,9 @@ final class HallOfFame implements AutoCloseable {
         if (!submit(() -> {
             load();
             URI url = this.endpoint;
-            boolean posted = url != null && post(url, previewEmbeds());
+            boolean posted = url != null && post(url, List.of(previewEmbed(type)));
             source.getServer().execute(() -> {
-                if (posted) source.sendFeedback(() -> Text.literal("[Hall of Fame] Posted all eight sample embeds."), false);
+                if (posted) source.sendFeedback(() -> Text.literal("[Hall of Fame] Posted the " + type.command + " sample."), false);
                 else source.sendError(Text.literal("[Hall of Fame] Preview failed. Check the webhook config and server log."));
             });
         })) {
@@ -268,18 +314,36 @@ final class HallOfFame implements AutoCloseable {
         return 1;
     }
 
-    static List<JsonObject> previewEmbeds() {
+    enum Preview {
+        LARGE_PLUSHIE("large-plushie"), RARE_ARTIFACT("rare-artifact"), SPECIAL_SWORD("special-sword"),
+        LEADERBOARD("leaderboard"), CHAMPION("champion"), NEON("neon"), BOSS("boss"),
+        FIRST_KILL("first-kill"), ROTATION("rotation"), EVENT_START("event-start");
+
+        final String command;
+
+        Preview(String command) {
+            this.command = command;
+        }
+    }
+
+    static JsonObject previewEmbed(Preview type) {
         UUID sample = UUID.fromString("8667ba71-b85a-4004-af54-457a9734eed7");
         var top = List.of(new Standing(sample.toString(), "Steve (sample)", 65),
             new Standing("", "Alex (sample)", 45), new Standing("", "Sam (sample)", 25));
-        var session = sessionEmbeds("Sample championship \u2022 preview only", top, true);
-        return List.of(pullEmbed(ChampionshipService.Category.LARGE_PLUSHIE, sample, "Steve (sample)", "Large Pikachu"),
-            pullEmbed(ChampionshipService.Category.RARE_ARTIFACT, sample, "Steve (sample)", "Cloud in a Bottle"),
-            pullEmbed(ChampionshipService.Category.GANG_SWORD, sample, "Steve (sample)", "Skymeteor Sword"),
-            session.get(0), session.get(1),
-            neonEmbed(sample, "Steve (sample)", "Neon Space Visor"),
-            bossEmbed(sample, "Steve (sample)", "Night Lich", false, List.of()),
-            bossEmbed(sample, "Steve (sample)", "Guardian of Gaia", true, List.of("Alex (sample)")));
+        JsonObject embed = switch (type) {
+            case LARGE_PLUSHIE -> pullEmbed(ChampionshipService.Category.LARGE_PLUSHIE, sample, "Steve (sample)", "Large Pikachu");
+            case RARE_ARTIFACT -> pullEmbed(ChampionshipService.Category.RARE_ARTIFACT, sample, "Steve (sample)", "Cloud in a Bottle");
+            case SPECIAL_SWORD -> pullEmbed(ChampionshipService.Category.GANG_SWORD, sample, "Steve (sample)", "Skymeteor Sword");
+            case LEADERBOARD -> sessionEmbeds("Sample championship", top, false).get(0);
+            case CHAMPION -> sessionEmbeds("Sample championship", top, true).get(1);
+            case NEON -> neonEmbed(sample, "Steve (sample)", "Neon Space Visor");
+            case BOSS -> bossEmbed(sample, "Steve (sample)", "Night Lich", false, List.of());
+            case FIRST_KILL -> bossEmbed(sample, "Steve (sample)", "Guardian of Gaia", true, List.of("Alex (sample)"));
+            case ROTATION -> rotationEmbed("Neon Signs", List.of("Neon Space Visor", "Neon Maze Ghost"));
+            case EVENT_START -> eventStartEmbed("Sample championship", 300_000);
+        };
+        embed.addProperty("title", "[PREVIEW] " + embed.get("title").getAsString());
+        return embed;
     }
 
     static JsonObject neonEmbed(UUID player, String name, String item) {

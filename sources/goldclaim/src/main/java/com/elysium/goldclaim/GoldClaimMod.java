@@ -237,20 +237,29 @@ implements ModInitializer {
     private final KitService kitService = new KitService();
     private final ChampionshipService championshipService = new ChampionshipService(this.kitService);
     private HallOfFame hallOfFame;
+    private HeraldStateStore heraldState;
+    private CollectionCatalog collectionCatalog;
 
     static HallOfFame hallOfFame() {
         return INSTANCE == null ? null : INSTANCE.hallOfFame;
     }
 
-    public static void announceHallOfFamePull(ServerPlayerEntity player, List<ItemStack> items) {
-        HallOfFame hall = hallOfFame();
-        if (hall == null) return;
-        try {
-            hall.pull(player, items);
-        } catch (RuntimeException failure) {
-            LOGGER.warn("Could not prepare a Hall of Fame pull announcement.");
-        }
+    static HeraldStateStore heraldState() {
+        return INSTANCE == null ? null : INSTANCE.heraldState;
     }
+
+    static CollectionCatalog collectionCatalog() {
+        return INSTANCE == null ? null : INSTANCE.collectionCatalog;
+    }
+
+    public static void recordCollectionPickup(ServerPlayerEntity player, ItemStack stack) {
+        RecordingPipeline.record(new RecordingPipeline.Pickup(player, stack), false);
+    }
+
+    public static void sweepCollectionLogs(ServerPlayerEntity viewer, net.minecraft.screen.ScreenHandler handler) {
+        CollectionLogBook.sweep(viewer, handler);
+    }
+
     private KitsHttpServer kitsHttpServer;
     private final RswResetService rswResetService = new RswResetService();
     private final RswDragonFightService rswDragonFightService = new RswDragonFightService();
@@ -389,6 +398,12 @@ implements ModInitializer {
             this.rswResetService.initialize(System.currentTimeMillis());
             this.kitService.initialize(server);
             this.championshipService.load(server);
+            this.heraldState = new HeraldStateStore(
+                net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("goldclaim-herald.json"),
+                this.existingPlayerIds(server), System.currentTimeMillis());
+            this.collectionCatalog = CollectionCatalog.create();
+            CollectionCatalog.seedCosmetics(server, this.existingPlayerIds(server), this.heraldState,
+                this.collectionCatalog);
             this.hallOfFame = new HallOfFame(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve(HallOfFame.CONFIG));
             this.kitsHttpServer = new KitsHttpServer(this.config.kitsHttpBindAddress, this.config.kitsHttpPort,
                 task -> server.execute(task), uuid -> this.kitService.availability(server, uuid));
@@ -410,6 +425,11 @@ implements ModInitializer {
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             this.championshipService.save();
+            if (this.heraldState != null) {
+                this.heraldState.close();
+                this.heraldState = null;
+            }
+            this.collectionCatalog = null;
             if (this.hallOfFame != null) {
                 this.hallOfFame.close();
                 this.hallOfFame = null;
@@ -426,6 +446,8 @@ implements ModInitializer {
         });
         this.registerEvents();
         this.registerPvpGraveProtection();
+        CollectionLogNetworking.register();
+        CollectionLogBook.register();
         this.registerCommands();
         this.registerDisconnectCleanup();
         this.registerTickHandlers();
@@ -691,6 +713,7 @@ implements ModInitializer {
                         .executes(ctx -> this.kitService.giveEvent(ctx.getSource(),
                             net.minecraft.command.argument.EntityArgumentType.getPlayers(ctx, "targets"))))));
             this.championshipService.register(dispatcher);
+            CollectionLogCommand.register(dispatcher);
             dispatcher.register(CommandManager.literal("claim")
                 .then(CommandManager.literal("trust")
                     .then(CommandManager.literal("all").executes(ctx -> this.setPublicTrust(ctx.getSource(), Claim.TrustLevel.FULL, true)))
@@ -848,6 +871,7 @@ implements ModInitializer {
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> server.execute(() -> {
             ServerPlayerEntity player = handler.getPlayer();
             if (player != null) {
+                RecordingPipeline.record(new RecordingPipeline.PlayerLeave(player, System.currentTimeMillis()), false);
                 rememberRswLocation(player);
                 this.playerBorderWorlds.remove(player.getUuid());
                 this.pendingHubTeleports.remove(player.getUuid());
@@ -936,15 +960,18 @@ implements ModInitializer {
     private void registerJoinHandler() {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> server.execute(() -> {
             ServerPlayerEntity player = handler.getPlayer();
+            boolean firstJoin = this.isFirstJoin(player, server);
             if (LegacyDimensionPolicy.isClosed(player.getServerWorld())) {
                 this.evacuateLegacyPlayer(player);
             }
             this.kitService.join(player);
             this.championshipService.join(player);
             MailboxService.join(player);
-            if (this.isFirstJoin(player, server)) {
+            if (firstJoin) {
                 this.giveFirstJoinTools(player);
             }
+            RecordingPipeline.record(new RecordingPipeline.PlayerJoin(player, firstJoin, System.currentTimeMillis()), false);
+            CollectionLogBook.join(player);
             this.assignDefaultRankTeam(player, server);
             this.pendingHubTeleports.put(player.getUuid(), 20);
             this.forcePublicCommandPermissions(server);
@@ -953,6 +980,27 @@ implements ModInitializer {
                 server.getCommandFunctionManager().execute(function, player.getCommandSource().withLevel(2).withSilent())
             );
         }));
+    }
+
+    private Set<UUID> existingPlayerIds(MinecraftServer server) {
+        Set<UUID> players = new HashSet<>();
+        Path directory = server.getSavePath(WorldSavePath.PLAYERDATA);
+        if (!Files.isDirectory(directory)) return players;
+        try (var files = Files.list(directory)) {
+            files.map(path -> path.getFileName().toString())
+                .filter(name -> name.endsWith(".dat"))
+                .map(name -> name.substring(0, name.length() - 4))
+                .forEach(name -> {
+                    try {
+                        players.add(UUID.fromString(name));
+                    } catch (IllegalArgumentException ignored) {
+                        LOGGER.warn("Ignoring malformed player-data filename while seeding Herald state: {}", name);
+                    }
+                });
+        } catch (IOException failure) {
+            LOGGER.error("Could not seed existing players from {}.", directory, failure);
+        }
+        return players;
     }
 
     private void assignDefaultRankTeam(ServerPlayerEntity player, MinecraftServer server) {
@@ -994,6 +1042,9 @@ implements ModInitializer {
 
     private void registerTickHandlers() {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (this.heraldState != null && server.getTicks() % 100 == 0) {
+                this.heraldState.flushAsync();
+            }
             for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
                 this.evacuateLegacyPlayer(player);
             }

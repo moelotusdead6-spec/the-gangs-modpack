@@ -45,6 +45,10 @@ public final class KitService {
     private static final String EVENT_GEM_REASON = "EVENT";
     // Fresh OS-backed seed per roll so no two players (or reloads) ever share a world-seeded loot sequence.
     private static final SecureRandom RANDOM = new SecureRandom();
+
+    static String key(int kit) {
+        return KEYS[kit];
+    }
     private final Map<UUID, Integer> permissionStates = new HashMap<>();
     private final Map<String, UUID> knownPlayers = new HashMap<>();
     private final Map<UUID, String> knownNames = new HashMap<>();
@@ -291,7 +295,8 @@ public final class KitService {
             source.getServer().getScoreboard().getPlayerScore(name, objective(source.getServer().getScoreboard(), "gangs_claimed_" + KEYS[kit])).setScore(1);
             this.reconcile(source.getServer(), name, player.getUuid());
             player.sendMessage(Text.literal("[Kits] " + TABLES[kit].replace('_', ' ') + " kit claimed!"), false);
-            GoldClaimMod.announceHallOfFamePull(player, rewards);
+            RecordingPipeline.record(new RecordingPipeline.Rewards(player, RecordingPipeline.RewardSource.KIT, rewards), false);
+            RecordingPipeline.record(new RecordingPipeline.KitClaim(player, kit, System.currentTimeMillis()), false);
             return 1;
         } catch (RuntimeException failure) {
             LOGGER.error("Kit {} could not be generated for {}; no rewards were delivered and no claim consumed.", TABLES[kit], name, failure);
@@ -345,6 +350,7 @@ public final class KitService {
             }
             for (ItemStack reward : rewards) {
                 player.getInventory().offerOrDrop(reward.copy());
+                if (delivery == null) CollectionCredit.granted(player, reward, reward.getCount());
             }
             player.currentScreenHandler.sendContentUpdates();
             player.sendMessage(Text.literal("[Event] You received " + EVENT_GEMS
@@ -358,7 +364,9 @@ public final class KitService {
                     LOGGER.error("Event reward for {} was delivered but could not be recorded.", name, failure);
                 }
             }
-            if (!test) GoldClaimMod.announceHallOfFamePull(player, rewards);
+            if (delivery != null) {
+                RecordingPipeline.record(new RecordingPipeline.Rewards(player, RecordingPipeline.RewardSource.EVENT, rewards), test);
+            }
         }
         int total = given;
         source.sendFeedback(() -> Text.literal("[Event] Gave individually rolled rewards to " + total + " player(s)."), true);

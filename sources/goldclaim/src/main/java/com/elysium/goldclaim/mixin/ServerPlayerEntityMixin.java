@@ -26,4 +26,5 @@ public abstract class ServerPlayerEntityMixin {
             callbackInfo.setReturnValue(0);
         }
     }
+
 }
