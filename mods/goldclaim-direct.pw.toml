@@ -1,8 +1,8 @@
 name = "GoldClaim"
-filename = "goldclaim-1.0.97.jar"
+filename = "goldclaim-1.0.98.jar"
 side = "server"
 
 [download]
-url = "https://moelotusdead6-spec.github.io/the-gangs-modpack/artifacts/goldclaim-1.0.97.jar"
+url = "https://moelotusdead6-spec.github.io/the-gangs-modpack/artifacts/goldclaim-1.0.98.jar"
 hash-format = "sha256"
-hash = "8ae999af89900b56d1deb587f0b926bfa74034d70f587ec433f4b2e51a807ef8"
+hash = "adbf930513d9f14f4084f6f801726758201739b3284a093f640a521ed72bc76f"

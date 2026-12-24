@@ -348,9 +348,14 @@ public final class KitService {
                 source.sendError(Text.literal("[Event] Gems could not be granted to " + name + " (see server log)."));
                 continue;
             }
-            for (ItemStack reward : rewards) {
-                player.getInventory().offerOrDrop(reward.copy());
-                if (delivery == null) CollectionCredit.granted(player, reward, reward.getCount());
+            if (test) {
+                CollectionCredit.withoutCredit(() -> rewards.forEach(reward ->
+                    player.getInventory().offerOrDrop(CollectionCredit.testReward(reward.copy()))));
+            } else {
+                for (ItemStack reward : rewards) {
+                    player.getInventory().offerOrDrop(reward.copy());
+                    if (delivery == null) CollectionCredit.granted(player, reward, reward.getCount());
+                }
             }
             player.currentScreenHandler.sendContentUpdates();
             player.sendMessage(Text.literal("[Event] You received " + EVENT_GEMS

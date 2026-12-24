@@ -593,6 +593,30 @@ final class ChampionshipService {
         }
     }
 
+    /** Owner-only weekly recap preview: renders the pending recap into chat and never posts or resets anything. */
+    static int previewRecap(ServerCommandSource source) {
+        HeraldStateStore state = GoldClaimMod.heraldState();
+        if (state == null) {
+            source.sendError(Text.literal("[Hall of Fame] Herald state is not loaded."));
+            return 0;
+        }
+        long now = System.currentTimeMillis();
+        for (String line : recapPreview(state, now)) {
+            source.sendFeedback(() -> Text.literal(line), false);
+        }
+        return 1;
+    }
+
+    static List<String> recapPreview(HeraldStateStore state, long now) {
+        HeraldStateStore.RecapSnapshot snapshot = state.recapSnapshot(now);
+        if (snapshot.empty()) return List.of("[Hall of Fame] Recap preview: empty week, nothing would post.");
+        List<String> lines = new java.util.ArrayList<>();
+        lines.add("[Hall of Fame] Recap preview (not posted):");
+        lines.addAll(HallOfFame.plainText(HallOfFame.recapEmbed(snapshot,
+            WeeklyRecap.latestBoundary(now) + java.util.concurrent.TimeUnit.DAYS.toMillis(7))));
+        return lines;
+    }
+
     // ---- Commands ------------------------------------------------------------------------------------------
 
     void register(CommandDispatcher<ServerCommandSource> dispatcher) {
@@ -610,7 +634,8 @@ final class ChampionshipService {
                 return 0;
             }));
         }
-        dispatcher.register(CommandManager.literal("halloffame").requires(ChampionshipService::isAdmin).then(previews));
+        dispatcher.register(CommandManager.literal("halloffame").requires(ChampionshipService::isAdmin).then(previews)
+            .then(CommandManager.literal("recap").executes(ctx -> previewRecap(ctx.getSource()))));
         LiteralArgumentBuilder<ServerCommandSource> root = CommandManager.literal("event")
             .executes(ctx -> this.status(ctx.getSource(), this.real))
             .then(CommandManager.literal("status").executes(ctx -> this.status(ctx.getSource(), this.real)))

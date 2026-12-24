@@ -2135,12 +2135,12 @@ metafile = true
 
 [[files]]
 file = "mods/goldclaim-direct.pw.toml"
-hash = "39eef151f363c105fea7b5ac34fab76e50e1b4c4297e0ce98dfdfe6e0cbc0aab"
+hash = "c516561c73ebc1f0a4b111c2a778fd82af4ca4faf256ed51ce9faec209fb96fb"
 metafile = true
 
 [[files]]
 file = "mods/goldclaimclient-direct.pw.toml"
-hash = "5cb413c50dfa461b7189b964c409ec16585bf36be819fdf569bf1fc3f197f925"
+hash = "be831db37a75ee0c7adbc399a7bc4f5f8de5de1de1c7aa61b5a22c77bf04608d"
 metafile = true
 
 [[files]]

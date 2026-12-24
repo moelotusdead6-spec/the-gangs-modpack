@@ -48,6 +48,7 @@ final class CollectionLogCommand {
         }
         if (CollectionLogNetworking.open(player, "", 1)) return;
         CollectionCatalog.seedCosmetics(player.getServer(), List.of(player.getUuid()), state, catalog);
+        RecordingPipeline.evaluateMilestones(player);
         Set<String> owned = state.collection(player.getUuid());
         MutableText message = Text.literal("Collection Log  ").formatted(Formatting.GOLD, Formatting.BOLD)
             .append(Text.literal(countOwned(catalog.entries(), owned) + " / " + catalog.entries().size()

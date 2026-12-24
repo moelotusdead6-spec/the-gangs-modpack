@@ -42,6 +42,7 @@ final class CollectionLogNetworking {
         if (catalog == null || state == null) return false;
 
         CollectionCatalog.seedCosmetics(player.getServer(), List.of(player.getUuid()), state, catalog);
+        RecordingPipeline.evaluateMilestones(player);
         PacketByteBuf buffer = PacketByteBufs.create();
         if (!writeSnapshot(buffer, catalog, state.collection(player.getUuid()), category, page,
                 state.theme(player.getUuid()))) {

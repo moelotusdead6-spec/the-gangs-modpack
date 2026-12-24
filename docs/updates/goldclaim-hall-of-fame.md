@@ -218,3 +218,83 @@ that guard, any boss death crashed a server that lacked Botania.
 Catalog at boot (full pack, 480 mods, Gangs Dragon Loot loaded, no GoldClaim
 errors): 2407 entries — Plushies 2128, Large Plushies 19, Cosmetics 30,
 Mounts 79, Neon Signs 98, Artifacts 31, Bosses 22.
+
+### GoldClaim 1.0.98: Herald milestones, weekly recap and Collection Log completion (unreleased)
+
+Server milestones
+- The cosmetic key-count milestone is gone. Legacy `keyRedemptions` data loads
+  and is ignored, so nothing re-fires.
+- The boss-kill (10/50/100/500/1000), large-plushie (5/10/25) and neon-sign
+  (5/10/25) server milestones no longer post. Their counters still count.
+- **Players joined** posts every 50 (50, 100, 150…), once per threshold. On
+  first boot the store silently records the highest threshold already passed
+  (`floor(joined / 50) * 50`), so passed thresholds never post retroactively or
+  on restart. A failed post is retried on the next join.
+
+Per-player milestones (one Hall of Fame post per player per threshold, ever)
+- Plushies collected (Plushies + Large Plushies): 10, 50, 100, 250, 500, 1000.
+- Neon signs found: 25, 50.
+- Overall Collection Log completion: 25, 50, 75, 90, 100%.
+- Category completion: 100% of any one category, once per category.
+- Weekly kit streak: 4, 12, 26 and 52 weeks, then every further 52 weeks.
+- Playtime (vanilla play-time statistic, which includes AFK time): 10, 50,
+  100, 250, 500 hours. The first check per player is a silent baseline.
+- Milestones met at the same moment post as one embed and bypass the pull
+  cooldown. Creative, `/give` and test scope never trigger them. A post that is
+  not delivered re-opens its milestones.
+- Deploy seeding: the first 1.0.98 boot silently marks every milestone each
+  existing player already meets (collection and current kit streak). Entries
+  lit later from history are baselined the same way, so nothing floods.
+- First rare cosmetic unlock is **not built**: Gangs Cosmetics 2.0.5 has no
+  rarity data (keys roll uniformly), so there is nothing to judge "rare" by.
+
+Weekly recap
+- Every Sunday 19:00 America/New_York, one embed in hall-of-fame lists:
+  - top pulls of the week (large plushies, rare artifacts, neon signs) and who
+    pulled them
+  - total boss kills and the top boss killer
+  - new players
+  - most active player, from real join-to-leave session time
+- An empty week (no pulls, boss kills or new players) posts nothing. Counters
+  reset only after a successful post; a failed post retries after 10 minutes.
+- If the server was down on Sunday, the next boot catches up exactly once, even
+  across several missed Sundays.
+- `/halloffame recap` (console or owner) previews the embed in chat and never
+  posts or resets.
+
+Collection Log
+- Plushies include every distributed plushie from A Man With Plushies
+  (237), Perfect Plushies (47), Mob Scarecrow (16) and Hybrid Aquatic (7),
+  read from `goldclaim/collection-plushies.json`. Colour and pose variants
+  credit their base entry; clashing names keep a mod suffix. Excluded: Saro's
+  Player Plushie, Perfect Plushies' player plushie, the Hybrid Aquatic bull
+  shark (not obtainable yet), unobtainable items and boxes.
+- Bosses add:
+  - log-only entries Frenzied Shade, Warden, Stalker, Karkinos and Shell
+    Beast. A survival kill lights them; they get no Hall of Fame post, history
+    or boss-kill count.
+  - Guardian of Gaia II (`botania:doppleganger#hard`), lit by hard-mode kills
+    and seeded from Hall of Fame history.
+  - all 29 stock Brutal Bosses types.
+  - the RSW-only enderman as "Uzsahe the Endborn (RSW Enderman)", kept apart
+    from the stock vindicator Uzsahe.
+
+  Brutal Bosses entries are `<base mob>#<type>` and render the base mob's
+  model. `dummyboss` and Elder Guardian are excluded.
+- Holiday Drop Championship test-scope (`/event test …`) rewards no longer
+  light log entries, send unlock notices or count toward milestones. Before
+  this fix they were credited like real drops. Test reward stacks carry a
+  `GoldClaimTestReward` tag, so they stay uncredited if they overflow onto the
+  ground and are picked up later or are moved through a chest.
+- Boss history seeds each boss entry once per player from Hall of Fame kills,
+  including entries added later. After that, only live survival kills light an
+  entry, so a creative kill in the history never lights on rejoin.
+- A boss model that renders an empty snapshot draws the placeholder instead of
+  an empty tile.
+- Lighting a genuinely new entry sends that player one private chat message:
+  "Congratulations, your collection log has been updated — a new entry has
+  been added: <name>". Entries lit in the same tick combine into one message
+  with the count. Duplicates, creative, `/give` and test scope stay silent.
+  Kit claims in creative no longer credit.
+- Catalog after: 2750 entries — Plushies 2435, Large Plushies 19, Cosmetics 30,
+  Mounts 79, Neon Signs 98, Artifacts 31, Bosses 58.

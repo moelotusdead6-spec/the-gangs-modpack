@@ -1,5 +1,8 @@
 package com.elysium.goldclaim;
 
+import com.brutalbosses.entity.BossType;
+import com.brutalbosses.entity.BossTypeManager;
+import com.google.gson.JsonObject;
 import com.mojang.authlib.GameProfile;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
@@ -7,9 +10,13 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.text.Text;
 import net.minecraft.entity.boss.WitherEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
@@ -33,16 +40,38 @@ import net.minecraft.util.Identifier;
 /** Live-server proof for Collection Log credit routes and bound-book dupe/loss rules. */
 final class CollectionCreditSmokeTest {
     private static final List<String> RESULTS = new ArrayList<>();
+    private static final long CHAMPIONSHIP_TIMEOUT_TICKS = 20L * 60 * 5;
+    private static boolean started;
     private static boolean done;
+    private static int championshipStart;
+    private static ServerPlayerEntity contestant;
 
     static void register() {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (done) return;
-            done = true;
             try {
-                run(server);
+                if (!started) {
+                    started = true;
+                    run(server);
+                    startChampionship(server);
+                    championshipStart = server.getTicks();
+                    return;
+                }
+                if (server.getTicks() - championshipStart > CHAMPIONSHIP_TIMEOUT_TICKS) {
+                    throw new IllegalStateException("Test championship did not finish within 5 minutes");
+                }
+                if (!championshipDone(server)) return;
+                done = true;
                 Files.writeString(Path.of("collection-smoke-passed.txt"), String.join("\n", RESULTS) + "\n");
             } catch (Exception failure) {
+                done = true;
+                try {
+                    Files.writeString(Path.of("collection-smoke-failed.txt"), String.join("\n", RESULTS) + "\nFAIL "
+                        + failure + "\n");
+                } catch (java.io.IOException ignored) {
+                    // The thrown failure below still reports it.
+                }
+                server.stop(false);
                 throw new IllegalStateException("Collection credit smoke failed after: " + RESULTS, failure);
             }
             server.stop(false);
@@ -175,6 +204,7 @@ final class CollectionCreditSmokeTest {
         pass("multiworld:pvp: chest take + insertStack never credit");
 
         bossChecks(server, state, overworld);
+        releaseChecks(server, state, catalog, overworld);
         bookChecks(server, state, overworld);
     }
 
@@ -193,11 +223,262 @@ final class CollectionCreditSmokeTest {
 
         ServerPlayerEntity veteran = player(server, world, "Veteran");
         BossHallOfFame.history(veteran).record(veteran.getUuid(), "botania:doppleganger/hard");
+        BossHallOfFame.history(veteran).record(veteran.getUuid(), "brutalbosses/brutalbosses:gangs_rsw_enderman");
         RecordingPipeline.record(new RecordingPipeline.PlayerJoin(veteran, false, System.currentTimeMillis()), false);
-        require(state.collection(veteran.getUuid()).contains(
-            CollectionCatalog.key(CollectionCatalog.BOSSES, "botania:doppleganger")),
-            "Pre-release Hall of Fame kill was not backfilled on join");
-        pass("pre-release Hall of Fame kills (incl. Gaia hard) backfill into the log on join");
+        Set<String> seeded = state.collection(veteran.getUuid());
+        require(seeded.contains(CollectionCatalog.key(CollectionCatalog.BOSSES, BossHallOfFame.GAIA_II_ENTRY)),
+            "Hall of Fame Gaia II kill was not seeded into Guardian of Gaia II on join");
+        require(!seeded.contains(CollectionCatalog.key(CollectionCatalog.BOSSES, "botania:doppleganger")),
+            "Gaia II history lit the base Guardian of Gaia entry");
+        require(seeded.contains(CollectionCatalog.key(CollectionCatalog.BOSSES, "minecraft:enderman#brutalbosses:gangs_rsw_enderman")),
+            "RSW Uzsahe history was not seeded on join");
+        int seededSize = seeded.size();
+        RecordingPipeline.record(new RecordingPipeline.PlayerJoin(veteran, false, System.currentTimeMillis()), false);
+        require(state.collection(veteran.getUuid()).size() == seededSize, "Rejoin re-seeded or changed boss entries");
+        pass("Hall of Fame history seeds Guardian of Gaia II (not base Gaia) and RSW Uzsahe on join; rejoin is idempotent");
+
+        int bossKills = state.counter("bossKills");
+        ServerPlayerEntity brute = player(server, world, "BruteSlayer");
+        killBrutal(world, brute, EntityType.ZOMBIE, "brutalbosses:zombieboss");
+        String corvin = CollectionCatalog.key(CollectionCatalog.BOSSES, "minecraft:zombie#brutalbosses:zombieboss");
+        require(state.collection(brute.getUuid()).contains(corvin), "Brutal Bosses zombieboss kill did not light Corvin");
+        require(state.counter("bossKills") == bossKills + 1, "Brutal kill was not counted for the recap");
+        killBrutal(world, brute, EntityType.ENDERMAN, "brutalbosses:gangs_rsw_enderman");
+        require(state.collection(brute.getUuid()).contains(
+            CollectionCatalog.key(CollectionCatalog.BOSSES, "minecraft:enderman#brutalbosses:gangs_rsw_enderman")),
+            "RSW Uzsahe kill did not light its own entry");
+        require(!state.collection(brute.getUuid()).contains(
+            CollectionCatalog.key(CollectionCatalog.BOSSES, "minecraft:vindicator#brutalbosses:endervindicatorboss")),
+            "RSW Uzsahe kill lit the stock Uzsahe entry");
+        pass("Brutal Bosses kills light their own entries (Corvin, RSW Uzsahe kept apart from stock Uzsahe) and count");
+
+        ServerPlayerEntity warden = player(server, world, "WardenSlayer");
+        int beforeWarden = state.counter("bossKills");
+        killEntity(world, warden, EntityType.WARDEN);
+        require(state.collection(warden.getUuid()).contains(CollectionCatalog.key(CollectionCatalog.BOSSES, "minecraft:warden")),
+            "Survival Warden kill did not light the log-only Warden entry");
+        require(state.counter("bossKills") == beforeWarden, "Log-only Warden kill went through the Hall of Fame boss path");
+        ServerPlayerEntity creativeWarden = player(server, world, "CreativeWarden");
+        creativeWarden.getAbilities().creativeMode = true;
+        killEntity(world, creativeWarden, EntityType.WARDEN);
+        require(state.collection(creativeWarden.getUuid()).isEmpty(), "Creative Warden kill lit the log");
+        pass("log-only Warden: survival kill lights the entry with no Hall of Fame boss post; creative never lights");
+    }
+
+    private static void killBrutal(ServerWorld world, ServerPlayerEntity attacker, EntityType<? extends MobEntity> type,
+            String bossType) {
+        MobEntity mob = type.create(world);
+        require(mob != null, "Could not create " + bossType);
+        mob.refreshPositionAndAngles(world.getSpawnPos(), 0.0F, 0.0F);
+        world.spawnEntity(mob);
+        BossType boss = BossTypeManager.instance.bosses.get(new Identifier(bossType));
+        require(boss != null, "Brutal Bosses type " + bossType + " is not loaded");
+        RswRoamingBosses.promote(mob, boss);
+        mob.damage(world.getDamageSources().playerAttack(attacker), 1.0E7F);
+        require(mob.isDead(), bossType + " survived the kill");
+        mob.discard();
+    }
+
+    private static void killEntity(ServerWorld world, ServerPlayerEntity attacker, EntityType<? extends LivingEntity> type) {
+        LivingEntity mob = type.create(world);
+        require(mob != null, "Could not create " + type);
+        mob.refreshPositionAndAngles(world.getSpawnPos(), 0.0F, 0.0F);
+        world.spawnEntity(mob);
+        mob.damage(world.getDamageSources().playerAttack(attacker), 1.0E7F);
+        require(mob.isDead(), type + " survived the kill");
+        mob.discard();
+    }
+
+    private static void releaseChecks(MinecraftServer server, HeraldStateStore state, CollectionCatalog catalog,
+            ServerWorld world) throws Exception {
+        require(catalog.entries(CollectionCatalog.BOSSES).size() == 58, "Bosses total is not 58");
+        require(catalog.get(CollectionCatalog.BOSSES, BossHallOfFame.GAIA_II_ENTRY) != null
+            && catalog.get(CollectionCatalog.BOSSES, "minecraft:warden") != null
+            && catalog.get(CollectionCatalog.BOSSES, "deeperdarker:stalker") != null
+            && catalog.get(CollectionCatalog.BOSSES, "hybrid_aquatic:karkinos") != null
+            && catalog.get(CollectionCatalog.BOSSES, "hybrid_aquatic:shell_beast") != null
+            && catalog.get(CollectionCatalog.BOSSES, "minecraft:elder_guardian") == null, "Boss decisions not applied");
+        pass("Bosses = 58 with Gaia II, Warden, Stalker, Karkinos, Shell Beast; Elder Guardian absent");
+
+        List<CollectionCatalog.Entry> modPlushies = catalog.entries(CollectionCatalog.PLUSHIES).stream()
+            .filter(entry -> !entry.id().startsWith("cobblemon:") && entry.id().contains(":")
+                && Registries.ITEM.containsId(new Identifier(entry.id())))
+            .toList();
+        require(modPlushies.size() >= 6, "Mod plushies are missing from the live catalog");
+        List<String> notices = new ArrayList<>();
+        ServerPlayerEntity collector = capturing(server, world, "Collector", notices);
+        online(server, collector);
+        CollectionCatalog.Entry single = modPlushies.get(0);
+        require(collector.getInventory().insertStack(item(single.id())) && owned(state, collector.getUuid(), single),
+            "Mod plushie " + single.id() + " was not credited");
+        RecordingPipeline.flushNotices(server);
+        String expected = "Congratulations, your collection log has been updated \u2014 a new entry has been added: "
+            + single.name();
+        require(notices.size() == 1 && notices.get(0).equals(expected), "Single unlock notice wrong: " + notices);
+        pass("mod plushie " + single.id() + " (" + single.name() + ") credited; single notice: " + notices.get(0));
+
+        notices.clear();
+        collector.getInventory().insertStack(item(single.id()));
+        RecordingPipeline.flushNotices(server);
+        require(notices.isEmpty(), "Duplicate plushie sent a notice: " + notices);
+        pass("duplicate of an already-lit entry: no notice");
+
+        notices.clear();
+        for (int index = 1; index <= 3; index++) collector.getInventory().insertStack(item(modPlushies.get(index).id()));
+        RecordingPipeline.flushNotices(server);
+        require(notices.size() == 1 && notices.get(0).contains("3 new entries have been added: "),
+            "Batch unlock notice wrong: " + notices);
+        pass("batch of 3 new entries in one tick: one combined notice: " + notices.get(0));
+
+        List<String> creativeNotices = new ArrayList<>();
+        ServerPlayerEntity builder = capturing(server, world, "CreativeCollector", creativeNotices);
+        builder.getAbilities().creativeMode = true;
+        online(server, builder);
+        builder.getInventory().insertStack(item(modPlushies.get(4 % modPlushies.size()).id()));
+        server.getCommandManager().executeWithPrefix(server.getCommandSource(),
+            "give CreativeCollector " + modPlushies.get(0).id());
+        RecordingPipeline.flushNotices(server);
+        require(creativeNotices.isEmpty() && state.collection(builder.getUuid()).isEmpty(),
+            "Creative or /give lit an entry or sent a notice: " + creativeNotices);
+        pass("creative pickup and /give: nothing lit, no notice");
+
+        List<String> overflowNotices = new ArrayList<>();
+        ServerPlayerEntity finder = capturing(server, world, "OverflowFinder", overflowNotices);
+        online(server, finder);
+        require(finder.getInventory().insertStack(CollectionCredit.testReward(item(modPlushies.get(5).id()))),
+            "Tagged test reward could not be picked up");
+        RecordingPipeline.flushNotices(server);
+        require(overflowNotices.isEmpty() && state.collection(finder.getUuid()).isEmpty(),
+            "A test-scope reward picked up later lit an entry: " + overflowNotices);
+        require(finder.getInventory().insertStack(item(modPlushies.get(5).id()))
+            && owned(state, finder.getUuid(), modPlushies.get(5)), "Untagged copy of the same plushie was not credited");
+        pass("test-scope reward picked up off the ground by a survival player: nothing lit, no notice; "
+            + "a normal copy of the same plushie still lights");
+
+        milestoneChecks(state, catalog);
+        recapPreviewCheck(state);
+        kitCheck(server, state, world);
+    }
+
+    private static void milestoneChecks(HeraldStateStore state, CollectionCatalog catalog) {
+        require(!state.markMilestonesSeeded(), "Deploy milestone seeding did not run at boot");
+        List<CollectionCatalog.Entry> plushies = catalog.entries(CollectionCatalog.PLUSHIES);
+        List<JsonObject> posts = new ArrayList<>();
+        WeeklyRecap.Poster capture = (embed, completion) -> {
+            posts.add(embed);
+            completion.accept(true);
+            return true;
+        };
+        UUID veteran = UUID.randomUUID();
+        for (int index = 0; index < 60; index++) state.recordCollection(veteran, plushies.get(index).category(), plushies.get(index).id());
+        RecordingPipeline.seedCollectionMilestones(state, catalog, veteran);
+        List<String> fired = RecordingPipeline.announce(state, capture, veteran, "Veteran",
+            PlayerMilestones.collection(state.collection(veteran), catalog));
+        require(fired.isEmpty() && posts.isEmpty(), "Seeded past milestones posted: " + fired);
+        pass("existing progress (60 plushies) seeds 10 and 50 silently: zero posts");
+
+        UUID climber = UUID.randomUUID();
+        for (int index = 0; index < 9; index++) state.recordCollection(climber, plushies.get(index).category(), plushies.get(index).id());
+        RecordingPipeline.seedCollectionMilestones(state, catalog, climber);
+        state.recordCollection(climber, plushies.get(9).category(), plushies.get(9).id());
+        fired = RecordingPipeline.announce(state, capture, climber, "Climber",
+            PlayerMilestones.collection(state.collection(climber), catalog));
+        require(fired.size() == 1 && fired.get(0).contains("10 plushies") && posts.size() == 1,
+            "10th plushie did not fire exactly one milestone: " + fired);
+        fired = RecordingPipeline.announce(state, capture, climber, "Climber",
+            PlayerMilestones.collection(state.collection(climber), catalog));
+        require(fired.isEmpty() && posts.size() == 1, "Milestone re-fired");
+        pass("live 10th plushie fires one milestone post exactly once; re-check silent");
+    }
+
+    private static void recapPreviewCheck(HeraldStateStore state) {
+        long now = System.currentTimeMillis();
+        HeraldStateStore.RecapSnapshot before = state.recapSnapshot(now);
+        Long boundary = state.recapBoundary();
+        List<String> preview = ChampionshipService.recapPreview(state, now);
+        require(!preview.isEmpty() && preview.get(0).startsWith("[Hall of Fame] Recap preview"), "Recap preview empty");
+        require(state.recapSnapshot(now).equals(before) && java.util.Objects.equals(boundary, state.recapBoundary()),
+            "Recap preview changed recap state");
+        pass("recap preview rendered without posting or resetting:\n    " + String.join("\n    ", preview));
+    }
+
+    private static void kitCheck(MinecraftServer server, HeraldStateStore state, ServerWorld world) {
+        List<String> messages = new ArrayList<>();
+        ServerPlayerEntity claimer = capturing(server, world, "KitClaimer", messages);
+        try {
+            online(server, claimer);
+        } catch (Exception failure) {
+            throw new IllegalStateException(failure);
+        }
+        KitService service = new KitService();
+        service.initialize(server);
+        service.join(claimer);
+        var scoreboard = server.getScoreboard();
+        scoreboard.getPlayerScore("KitClaimer", scoreboard.getNullableObjective("gangs_cycle_start"))
+            .setScore((int)(System.currentTimeMillis() / 1000 - 22L * 86400L));
+        require(service.claim(claimer.getCommandSource(), 0) == 1, "Weekly kit claim failed: " + messages);
+        require(!claimer.getInventory().isEmpty(), "Kit delivered nothing");
+        require(state.kitStreak(claimer.getUuid()).length() == 1, "Kit claim did not start a streak");
+        RecordingPipeline.flushNotices(server);
+        long notices = messages.stream().filter(message -> message.startsWith("Congratulations")).count();
+        require(notices <= 1, "Kit flooded unlock notices: " + messages);
+        require(service.claim(claimer.getCommandSource(), 0) == 0, "Duplicate kit claim accepted");
+        require(state.kitStreak(claimer.getUuid()).length() == 1, "Duplicate claim changed the streak");
+        pass("weekly kit claim delivers, streak = 1 (no milestone below 4 weeks), " + notices
+            + " combined unlock notice, duplicate refused");
+    }
+
+    private static ServerPlayerEntity capturing(MinecraftServer server, ServerWorld world, String name, List<String> sink) {
+        var player = new ServerPlayerEntity(server, world, new GameProfile(UUID.randomUUID(), name)) {
+            @Override public void sendMessage(Text text, boolean overlay) {
+                sink.add(text.getString());
+            }
+        };
+        player.networkHandler = new ServerPlayNetworkHandler(server, new ClientConnection(NetworkSide.SERVERBOUND), player);
+        return player;
+    }
+
+    // ---- Holiday Drop Championship in test scope: runs across ticks after the synchronous checks ----
+
+    private static ChampionshipService championship() throws Exception {
+        Field field = GoldClaimMod.class.getDeclaredField("championshipService");
+        field.setAccessible(true);
+        return (ChampionshipService) field.get(GoldClaimMod.getInstance());
+    }
+
+    private static void startChampionship(MinecraftServer server) throws Exception {
+        contestant = player(server, server.getOverworld(), "Contestant");
+        online(server, contestant);
+        ChampionshipService service = championship();
+        require(service.real.store.session == null, "Real championship already has a session on the smoke world");
+        require(server.getCommandManager().executeWithPrefix(server.getCommandSource(), "event test start lead 1") == 1,
+            "/event test start failed");
+        require(service.test.store.session != null && service.test.store.session.state == ChampionshipService.State.RUNNING,
+            "Test championship did not start");
+        pass("Holiday Drop Championship: /event test start lead 1 started a TEST session (30 s drops)");
+    }
+
+    private static boolean championshipDone(MinecraftServer server) throws Exception {
+        ChampionshipService service = championship();
+        ChampionshipService.Session session = service.test.store.session;
+        if (session.state == ChampionshipService.State.RUNNING) {
+            contestant.getInventory().clear();
+            return false;
+        }
+        require(session.state == ChampionshipService.State.COMPLETED && session.dropsFired == ChampionshipService.DROPS,
+            "Test championship ended as " + session.state + " after " + session.dropsFired + " drops");
+        ChampionshipService.Standing standing = service.test.store.players.values().stream()
+            .filter(entry -> "Contestant".equals(entry.name)).findFirst().orElse(null);
+        require(standing != null && standing.drops == ChampionshipService.DROPS && standing.points > 0,
+            "Contestant was not scored for every test drop");
+        require(service.real.store.session == null && service.real.store.players.isEmpty(),
+            "Test championship touched the real scope");
+        int lit = GoldClaimMod.heraldState().collection(contestant.getUuid()).size();
+        require(lit == 0, "Test championship drops lit " + lit + " Collection Log entries");
+        pass("Holiday Drop Championship TEST completed " + session.dropsFired + "/" + ChampionshipService.DROPS
+            + " drops; Contestant scored " + standing.points + " points over " + standing.drops
+            + " drops; real scope untouched; test drops lit 0 log entries");
+        return true;
     }
 
     private static void killWither(ServerWorld world, ServerPlayerEntity attacker) {

@@ -200,6 +200,7 @@ import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ServerScoreboard;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.stat.Stats;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.text.TextColor;
 import net.minecraft.registry.RegistryKey;
@@ -239,6 +240,7 @@ implements ModInitializer {
     private HallOfFame hallOfFame;
     private HeraldStateStore heraldState;
     private CollectionCatalog collectionCatalog;
+    private final WeeklyRecap weeklyRecap = new WeeklyRecap();
 
     static HallOfFame hallOfFame() {
         return INSTANCE == null ? null : INSTANCE.hallOfFame;
@@ -404,6 +406,7 @@ implements ModInitializer {
             this.collectionCatalog = CollectionCatalog.create();
             CollectionCatalog.seedCosmetics(server, this.existingPlayerIds(server), this.heraldState,
                 this.collectionCatalog);
+            RecordingPipeline.seedExistingMilestones(this.heraldState, this.collectionCatalog);
             this.hallOfFame = new HallOfFame(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve(HallOfFame.CONFIG));
             this.kitsHttpServer = new KitsHttpServer(this.config.kitsHttpBindAddress, this.config.kitsHttpPort,
                 task -> server.execute(task), uuid -> this.kitService.availability(server, uuid));
@@ -1042,8 +1045,21 @@ implements ModInitializer {
 
     private void registerTickHandlers() {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
+            RecordingPipeline.flushNotices(server);
             if (this.heraldState != null && server.getTicks() % 100 == 0) {
+                if (this.hallOfFame != null && !HallOfFame.testScope()) {
+                    this.weeklyRecap.tick(this.heraldState, this.hallOfFame::priority, System.currentTimeMillis());
+                }
                 this.heraldState.flushAsync();
+            }
+            if (this.heraldState != null && this.hallOfFame != null && !HallOfFame.testScope()
+                    && server.getTicks() % 1200 == 0) {
+                for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+                    RecordingPipeline.playtime(this.heraldState, this.hallOfFame::priority, player.getUuid(),
+                        player.getGameProfile().getName(),
+                        player.getStatHandler().getStat(Stats.CUSTOM, Stats.PLAY_TIME),
+                        !player.isCreative() && !player.isSpectator());
+                }
             }
             for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
                 this.evacuateLegacyPlayer(player);

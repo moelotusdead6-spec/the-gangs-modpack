@@ -14,6 +14,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 /** Server-side Collection Log credit for items that legitimately enter a player's inventory. */
 public final class CollectionCredit {
     private static final ThreadLocal<int[]> PRIVILEGED_COMMANDS = ThreadLocal.withInitial(() -> new int[1]);
+    static final String TEST_REWARD = "GoldClaimTestReward";
 
     private CollectionCredit() {}
 
@@ -47,6 +48,26 @@ public final class CollectionCredit {
         }
     }
 
+    /** Delivers items without lighting any slot (test-scope rewards). */
+    static void withoutCredit(Runnable delivery) {
+        int[] depth = PRIVILEGED_COMMANDS.get();
+        depth[0]++;
+        try {
+            delivery.run();
+        } finally {
+            depth[0]--;
+        }
+    }
+
+    /**
+     * Tags a test-scope reward so it never lights a slot, even if it overflows onto the ground and is picked up
+     * later or is moved through a chest.
+     */
+    static ItemStack testReward(ItemStack stack) {
+        if (!stack.isEmpty()) stack.getOrCreateNbt().putBoolean(TEST_REWARD, true);
+        return stack;
+    }
+
     static boolean privileged(ParseResults<ServerCommandSource> parse) {
         if (parse == null) return false;
         ServerCommandSource ordinary = parse.getContext().getSource().withLevel(0);
@@ -77,6 +98,8 @@ public final class CollectionCredit {
 
     static CollectionCatalog.Entry entry(ItemStack stack, CollectionCatalog catalog) {
         if (catalog == null || stack == null || stack.isEmpty()) return null;
+        NbtCompound root = stack.getNbt();
+        if (root != null && root.getBoolean(TEST_REWARD)) return null;
         NbtCompound plushie = stack.getSubNbt("Plushie");
         if (plushie != null) {
             String id = plushie.getString("Id");
@@ -86,8 +109,13 @@ public final class CollectionCredit {
             if (large && !id.endsWith("_large")) id += "_large";
             return catalog.get(large ? CollectionCatalog.LARGE_PLUSHIES : CollectionCatalog.PLUSHIES, id);
         }
-        String itemId = Registries.ITEM.getId(stack.getItem()).toString();
+        return entry(Registries.ITEM.getId(stack.getItem()).toString(), catalog);
+    }
+
+    static CollectionCatalog.Entry entry(String itemId, CollectionCatalog catalog) {
         CollectionCatalog.Entry neon = catalog.get(CollectionCatalog.NEONS, itemId);
-        return neon != null ? neon : catalog.get(CollectionCatalog.ARTIFACTS, itemId);
+        if (neon != null) return neon;
+        CollectionCatalog.Entry plushie = catalog.plushie(itemId);
+        return plushie != null ? plushie : catalog.get(CollectionCatalog.ARTIFACTS, itemId);
     }
 }

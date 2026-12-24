@@ -1,6 +1,7 @@
 package com.elysium.goldclaim;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.IOException;
@@ -11,10 +12,13 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
@@ -50,10 +54,18 @@ final class CollectionCatalog {
         "artifacts:superstitious_hat", "artifacts:umbrella", "artifacts:universal_attractor",
         "artifacts:villager_hat", "artifacts:whoopee_cushion");
 
+    static final String PLUSHIE_MODS_RESOURCE = "goldclaim/collection-plushies.json";
+
     private final Map<String, Entry> entries = new HashMap<>();
+    private final Map<String, String> plushieAliases;
     private final List<Entry> ordered;
 
     private CollectionCatalog(List<Entry> entries) {
+        this(entries, Map.of());
+    }
+
+    private CollectionCatalog(List<Entry> entries, Map<String, String> plushieAliases) {
+        this.plushieAliases = Map.copyOf(plushieAliases);
         Map<String, Entry> unique = new LinkedHashMap<>();
         for (Entry entry : entries) {
             String key = key(entry.category(), entry.id());
@@ -69,7 +81,18 @@ final class CollectionCatalog {
 
     static CollectionCatalog create() {
         List<Entry> entries = new ArrayList<>();
+        Map<String, String> aliases = new HashMap<>();
         addPlushies(entries);
+        JsonObject modPlushies = readResource(PLUSHIE_MODS_RESOURCE);
+        if (modPlushies == null) {
+            LOGGER.error("Collection Log plushie list {} is unavailable; only Gangs Plushies are listed.",
+                PLUSHIE_MODS_RESOURCE);
+        } else {
+            addModPlushies(entries, aliases, modPlushies, id -> {
+                Identifier parsed = Identifier.tryParse(id);
+                return parsed != null && Registries.ITEM.containsId(parsed);
+            });
+        }
         addCosmetics(entries);
         addMounts(entries);
         for (Identifier id : RareRotation.Pool.NEONS.items()) {
@@ -79,7 +102,7 @@ final class CollectionCatalog {
         for (Map.Entry<String, String> boss : BossHallOfFame.catalog().entrySet()) {
             entries.add(new Entry(BOSSES, boss.getKey(), boss.getValue()));
         }
-        CollectionCatalog catalog = new CollectionCatalog(entries);
+        CollectionCatalog catalog = new CollectionCatalog(entries, aliases);
         LOGGER.info("Collection Log catalog built: {} entries ({})", catalog.ordered.size(), catalog.categoryCounts());
         return catalog;
     }
@@ -138,8 +161,49 @@ final class CollectionCatalog {
         if (mobs) LOGGER.info("Excluded {} explicitly withheld mob plushies from the catalog.", withheld);
     }
 
+    /**
+     * Adds the other mods' plushies (item-id entries) to Plushies. Items that are not registered are skipped,
+     * and an alias (an in-world variant of a base plushie) is kept only when its base entry was added.
+     */
+    static void addModPlushies(List<Entry> entries, Map<String, String> aliases, JsonObject list,
+            Predicate<String> registered) {
+        JsonObject listed = list.getAsJsonObject("entries");
+        if (listed == null) {
+            LOGGER.error("Collection Log plushie list has no entries object; no mod plushies were added.");
+            return;
+        }
+        Set<String> added = new HashSet<>();
+        int missing = 0;
+        for (Map.Entry<String, JsonElement> entry : listed.entrySet()) {
+            if (!registered.test(entry.getKey())) {
+                missing++;
+                continue;
+            }
+            entries.add(new Entry(PLUSHIES, entry.getKey(), entry.getValue().getAsString()));
+            added.add(entry.getKey());
+        }
+        JsonObject variants = list.getAsJsonObject("aliases");
+        if (variants != null) {
+            for (Map.Entry<String, JsonElement> alias : variants.entrySet()) {
+                String base = alias.getValue().getAsString();
+                if (added.contains(base) && !added.contains(alias.getKey())) aliases.put(alias.getKey(), base);
+            }
+        }
+        if (missing > 0) LOGGER.warn("{} listed mod plushies are not registered and were excluded.", missing);
+        LOGGER.info("Added {} mod plushies and {} variant aliases to the Collection Log.", added.size(), aliases.size());
+    }
+
     static CollectionCatalog of(List<Entry> entries) {
         return new CollectionCatalog(entries);
+    }
+
+    static CollectionCatalog of(List<Entry> entries, Map<String, String> plushieAliases) {
+        return new CollectionCatalog(entries, plushieAliases);
+    }
+
+    /** The Plushies entry an item id credits: its own entry, or its base plushie's when it is a variant. */
+    Entry plushie(String itemId) {
+        return this.get(PLUSHIES, this.plushieAliases.getOrDefault(itemId, itemId));
     }
 
     private static boolean contains(JsonArray array, String value) {

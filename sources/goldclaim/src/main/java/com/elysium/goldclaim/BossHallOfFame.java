@@ -3,6 +3,7 @@ package com.elysium.goldclaim;
 import com.brutalbosses.entity.capability.BossCapEntity;
 import com.elysium.goldclaim.mixin.GaiaGuardianAccess;
 import com.mojang.authlib.GameProfile;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -42,11 +43,82 @@ public final class BossHallOfFame {
         Map.entry("soulsweapons:returning_knight", "Returning Knight"),
         Map.entry("spellbladenext:magus", "Archmagus"),
         Map.entry("botania:doppleganger", "Guardian of Gaia"));
+    // Bosses the Hall of Fame does not post: they get a Collection Log entry only, so Herald output is unchanged.
+    private static final Map<String, String> LOG_ONLY_BOSSES = Map.of(
+        "soulsweapons:night_shade", "Frenzied Shade",
+        "minecraft:warden", "Warden",
+        "deeperdarker:stalker", "Stalker",
+        "hybrid_aquatic:karkinos", "Karkinos",
+        "hybrid_aquatic:shell_beast", "Shell Beast");
+    static final String GAIA_II_ENTRY = "botania:doppleganger#hard";
+    private static final String BRUTAL_PREFIX = "brutalbosses/";
+    // Brutal Bosses types, type id -> {base mob, display name}. The Hall of Fame records these as
+    // "brutalbosses/<type>"; dummyboss is a loot-table filler. gangs_rsw_enderman is the pack's RSW-only enderman
+    // Uzsahe (data/brutalbosses/bosses/gangs_rsw_enderman.json), named apart from the stock vindicator Uzsahe.
+    private static final Map<String, String[]> BRUTAL_BOSSES = Map.ofEntries(
+        brutal("archmageboss", "wandering_trader", "Agizahr the Archmage"),
+        brutal("blazeboss", "blaze", "Gaze the Withering"),
+        brutal("cavespiderboss", "cave_spider", "Arag the Lurker"),
+        brutal("drownedboss", "drowned", "Sargent the Soaked"),
+        brutal("endervindicatorboss", "vindicator", "Uzsahe the Endborn"),
+        brutal("evilchickenboss", "chicken", "Evil Chicken"),
+        brutal("evokerboss", "evoker", "Rumak the Dark"),
+        brutal("evokersummoner", "evoker", "Vouzhul the Darkmaster"),
+        brutal("ghastboss", "ghast", "Gboom the Bloated"),
+        brutal("guardianboss", "guardian", "Esdras the Eager"),
+        brutal("huskboss", "husk", "Fisk of the Sand"),
+        brutal("irongolemboss", "iron_golem", "Glem the Construct"),
+        brutal("madcowboss", "mooshroom", "Gowl the Mad"),
+        brutal("phantomboss", "phantom", "Chrz the quick"),
+        brutal("piglinbruteboss", "piglin_brute", "Samuel the Pit Master"),
+        brutal("pillagerboss", "pillager", "Pelgrim the Sharpshooter"),
+        brutal("rabbitboss", "rabbit", "Kip the Swift"),
+        brutal("shulkerboss", "shulker", "Kali the Old"),
+        brutal("skeletonshieldboss", "skeleton", "Brog the Bulwark"),
+        brutal("snowgolemboss", "snow_golem", "Jack the Cold"),
+        brutal("strayboss", "stray", "Ewart the Cold"),
+        brutal("vexboss", "vex", "Kex the Mean"),
+        brutal("vindicatorboss", "vindicator", "Klaudius Bloodglare"),
+        brutal("witchboss", "witch", "Silvana Heartfire"),
+        brutal("witherskeletonrangedboss", "wither_skeleton", "Fenire the Fiery"),
+        brutal("witherskeletonshieldboss", "wither_skeleton", "Veril the Withered"),
+        brutal("zoglinboss", "zoglin", "Gork the Big"),
+        brutal("zombieboss", "zombie", "Corvin the Rotten"),
+        brutal("zombietoxicboss", "zombie", "Yomach the Toxic"),
+        brutal("gangs_rsw_enderman", "enderman", "Uzsahe the Endborn (RSW Enderman)"));
 
     private BossHallOfFame() {}
 
+    private static Map.Entry<String, String[]> brutal(String type, String mob, String name) {
+        return Map.entry("brutalbosses:" + type, new String[]{"minecraft:" + mob, name});
+    }
+
+    /** Collection Log boss entries, entry id -> name. Brutal Bosses ids are "<base mob>#<boss type>". */
     static Map<String, String> catalog() {
-        return BOSSES;
+        Map<String, String> entries = new HashMap<>(BOSSES);
+        entries.putAll(LOG_ONLY_BOSSES);
+        entries.put(GAIA_II_ENTRY, "Guardian of Gaia II");
+        for (Map.Entry<String, String[]> boss : BRUTAL_BOSSES.entrySet()) {
+            entries.put(boss.getValue()[0] + "#" + boss.getKey(), boss.getValue()[1]);
+        }
+        return Map.copyOf(entries);
+    }
+
+    /**
+     * Maps a Hall of Fame kill id to its Collection Log entry id: Gaia's "/hard" kill lights Guardian of Gaia II
+     * ("<base mob>#hard", rendered with the base model), and a Brutal Bosses kill lights its own boss-type entry.
+     * Unknown ids are returned unchanged (and match no entry).
+     */
+    static String entryId(String hallOfFameId) {
+        if (hallOfFameId.endsWith("/hard")) {
+            return hallOfFameId.substring(0, hallOfFameId.length() - "/hard".length()) + "#hard";
+        }
+        if (hallOfFameId.startsWith(BRUTAL_PREFIX)) {
+            String type = hallOfFameId.substring(BRUTAL_PREFIX.length());
+            String[] boss = BRUTAL_BOSSES.get(type);
+            if (boss != null) return boss[0] + "#" + type;
+        }
+        return hallOfFameId;
     }
 
     static void register() {
@@ -85,11 +157,14 @@ public final class BossHallOfFame {
         } else if (FabricLoader.getInstance().isModLoaded("brutalbosses") && entity instanceof BossCapEntity modded) {
             var capability = modded.getBossCap();
             if (capability != null && capability.isBoss()) {
-                id = "brutalbosses/" + capability.getBossType().getID();
+                id = BRUTAL_PREFIX + capability.getBossType().getID();
                 name = entity.getName().getString();
             }
         }
-        if (name == null) return;
+        if (name == null) {
+            if (LOG_ONLY_BOSSES.containsKey(id)) RecordingPipeline.record(new RecordingPipeline.LogBoss(player, id), false);
+            return;
+        }
         RecordingPipeline.record(new RecordingPipeline.Boss(player, id, name, assists), false);
     }
 

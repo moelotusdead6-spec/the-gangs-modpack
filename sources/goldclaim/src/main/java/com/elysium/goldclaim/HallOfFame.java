@@ -202,6 +202,115 @@ final class HallOfFame implements AutoCloseable {
             "The server reached **" + count + " " + safe(milestone, 80) + "**.", PURPLE);
     }
 
+    static JsonObject milestoneEmbed(UUID player, String name, List<String> achievements) {
+        String who = "**" + safe(name, 80) + "**";
+        String description = achievements.size() == 1 ? who + " " + achievements.get(0) + "!"
+            : who + " reached new milestones:\n" + String.join("\n",
+                achievements.stream().limit(10).map(text -> "\u2022 " + text).toList());
+        JsonObject milestone = embed("\uD83C\uDFC5 MILESTONE!", description, GOLD);
+        avatar(milestone, "thumbnail", player, 64);
+        return milestone;
+    }
+
+    static final String RECAP_NEON = "NEON_SIGN";
+    private static final int RECAP_PULL_LINES = 10;
+    private static final int RECAP_NAME_LIST = 15;
+
+    /** The Sunday recap: top pulls, boss kills, new players, and most active player when session data exists. */
+    static JsonObject recapEmbed(HeraldStateStore.RecapSnapshot recap, long boundary) {
+        String week = java.time.format.DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.US)
+            .format(java.time.Instant.ofEpochMilli(boundary).atZone(WeeklyRecap.ZONE));
+        JsonObject embed = embed("\uD83D\uDCF0 Weekly Recap",
+            "Here's what the gang got up to since the last recap.", GOLD);
+        JsonArray fields = new JsonArray();
+        if (!recap.pulls().isEmpty()) {
+            var pulls = recap.pulls().stream()
+                .sorted(java.util.Comparator.comparingInt(pull -> recapRank(pull.category()))).toList();
+            List<String> lines = new java.util.ArrayList<>(pulls.stream().limit(RECAP_PULL_LINES)
+                .map(pull -> recapIcon(pull.category()) + " **" + safe(pull.name(), 32) + "** \u2014 "
+                    + safe(pull.item(), 60)).toList());
+            if (pulls.size() > RECAP_PULL_LINES) lines.add("\u2026and " + (pulls.size() - RECAP_PULL_LINES) + " more");
+            field(fields, "\uD83C\uDFC6 Top pulls", String.join("\n", lines));
+        }
+        int kills = recap.bossKills().values().stream().mapToInt(Integer::intValue).sum();
+        if (kills > 0) {
+            int best = recap.bossKills().values().stream().mapToInt(Integer::intValue).max().orElse(0);
+            List<String> leaders = recap.bossKills().entrySet().stream().filter(entry -> entry.getValue() == best)
+                .map(entry -> recapName(recap, entry.getKey())).sorted().limit(3).toList();
+            field(fields, "\u2694\uFE0F Boss kills", "**" + kills + "** boss " + (kills == 1 ? "kill" : "kills")
+                + "\nTop boss killer: " + String.join(", ", leaders.stream().map(leader -> "**" + safe(leader, 32) + "**").toList())
+                + " (" + best + ")");
+        }
+        if (!recap.newPlayers().isEmpty()) {
+            List<String> names = recap.newPlayers().stream().limit(RECAP_NAME_LIST)
+                .map(uuid -> safe(recapName(recap, uuid), 32)).toList();
+            String more = recap.newPlayers().size() > RECAP_NAME_LIST
+                ? " and " + (recap.newPlayers().size() - RECAP_NAME_LIST) + " more" : "";
+            field(fields, "\uD83D\uDC4B New players", "**" + recap.newPlayers().size() + "** joined the gang: "
+                + String.join(", ", names) + more);
+        }
+        recap.activeMillis().entrySet().stream().filter(entry -> entry.getValue() > 0)
+            .max(java.util.Map.Entry.<String, Long>comparingByValue()
+                .thenComparing(entry -> recapName(recap, entry.getKey()), java.util.Comparator.reverseOrder()))
+            .ifPresent(active -> field(fields, "\u23F1\uFE0F Most active",
+                "**" + safe(recapName(recap, active.getKey()), 32) + "** \u2014 "
+                    + hoursMinutes(active.getValue()) + " online"));
+        embed.add("fields", fields);
+        var footer = new JsonObject();
+        footer.addProperty("text", "Week ending " + week + " \u2022 7 PM Eastern");
+        embed.add("footer", footer);
+        return embed;
+    }
+
+    /** Chat-safe plain text of an embed, for the owner-only preview that never posts. */
+    static List<String> plainText(JsonObject embed) {
+        List<String> lines = new java.util.ArrayList<>();
+        lines.add(unmark(embed.get("title").getAsString()));
+        lines.add(unmark(embed.get("description").getAsString()));
+        if (embed.has("fields")) {
+            for (var element : embed.getAsJsonArray("fields")) {
+                JsonObject field = element.getAsJsonObject();
+                lines.add(unmark(field.get("name").getAsString()));
+                for (String value : field.get("value").getAsString().split("\n")) lines.add("  " + unmark(value));
+            }
+        }
+        if (embed.has("footer")) lines.add(unmark(embed.getAsJsonObject("footer").get("text").getAsString()));
+        return lines;
+    }
+
+    private static String unmark(String text) {
+        return text.replace("**", "").replaceAll("\\\\([\\\\`*_~|<>\\[\\]])", "$1");
+    }
+
+    private static void field(JsonArray fields, String name, String value) {
+        var field = new JsonObject();
+        field.addProperty("name", name);
+        field.addProperty("value", value.length() > 1024 ? value.substring(0, 1021) + "..." : value);
+        fields.add(field);
+    }
+
+    private static int recapRank(String category) {
+        if (ChampionshipService.Category.LARGE_PLUSHIE.name().equals(category)) return 0;
+        if (ChampionshipService.Category.RARE_ARTIFACT.name().equals(category)) return 1;
+        return 2;
+    }
+
+    private static String recapIcon(String category) {
+        if (ChampionshipService.Category.LARGE_PLUSHIE.name().equals(category)) return "\uD83E\uDDF8";
+        if (ChampionshipService.Category.RARE_ARTIFACT.name().equals(category)) return "\u2728";
+        return "\u26A1";
+    }
+
+    private static String hoursMinutes(long millis) {
+        long minutes = Math.max(0L, millis) / 60_000L;
+        return minutes >= 60 ? minutes / 60 + "h " + minutes % 60 + "m" : minutes + "m";
+    }
+
+    private static String recapName(HeraldStateStore.RecapSnapshot recap, String uuid) {
+        String name = recap.names().get(uuid);
+        return name == null || name.isBlank() ? "A player" : name;
+    }
+
     static JsonObject eventStartEmbed(String name, long leadMillis) {
         String timing = leadMillis > 0
             ? "\nFirst drop in " + ChampionshipService.formatDuration(leadMillis) + "."

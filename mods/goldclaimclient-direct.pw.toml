@@ -1,8 +1,8 @@
 name = "GoldClaim Collection Log Client"
-filename = "goldclaimclient-1.0.97.jar"
+filename = "goldclaimclient-1.0.98.jar"
 side = "client"
 
 [download]
-url = "https://moelotusdead6-spec.github.io/the-gangs-modpack/artifacts/goldclaimclient-1.0.97.jar"
+url = "https://moelotusdead6-spec.github.io/the-gangs-modpack/artifacts/goldclaimclient-1.0.98.jar"
 hash-format = "sha256"
-hash = "61918a5546cf8ec42f69a3886b55b9772860a2e784f4b4e7981d9afeb395f681"
+hash = "d62661e9b6b4102ddb7b66ffc5bc17771a0fb0623e31746f8f3e0de7c6650474"

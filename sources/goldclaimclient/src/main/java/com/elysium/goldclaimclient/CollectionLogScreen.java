@@ -594,7 +594,7 @@ final class CollectionLogScreen extends Screen {
         isolated.getMatrices().multiplyPositionMatrix(context.getMatrices().peek().getPositionMatrix());
         try {
             boolean drawn = switch (display.category()) {
-                case "Plushies", "Large Plushies" -> drawStack(isolated, PlushieIcons.stack(display.entry().id()));
+                case "Plushies", "Large Plushies" -> drawStack(isolated, plushieStack(display.entry().id()));
                 case "Cosmetics" -> drawCosmetic(isolated, display.entry().id());
                 case "Mounts" -> drawMount(isolated, display.entry().id());
                 case "Bosses" -> drawBoss(isolated, display.entry().id(), display.entry().owned());
@@ -625,6 +625,15 @@ final class CollectionLogScreen extends Screen {
         return id != null && Registries.ITEM.containsId(id) ? new ItemStack(Registries.ITEM.get(id)) : ItemStack.EMPTY;
     }
 
+    // Gangs Plushies entries are bare roster ids rendered from NBT; other mods' plushies are namespaced item ids.
+    static boolean isItemPlushie(String id) {
+        return id.indexOf(':') > 0;
+    }
+
+    private static ItemStack plushieStack(String id) {
+        return isItemPlushie(id) ? registeredStack(id) : PlushieIcons.stack(id);
+    }
+
     // Wardrobe model cosmetics have no item, so they use sprites baked from each cosmetic's own model.
     private boolean drawCosmetic(DrawContext context, String rewardId) {
         Identifier id = Identifier.tryParse(rewardId);
@@ -652,8 +661,8 @@ final class CollectionLogScreen extends Screen {
         return true;
     }
 
-    private boolean drawBoss(DrawContext context, String entityId, boolean owned) {
-        Identifier[] snapshot = BOSS_SNAPSHOTS.get(entityId);
+    private boolean drawBoss(DrawContext context, String entryId, boolean owned) {
+        Identifier[] snapshot = BOSS_SNAPSHOTS.get(bossModel(entryId));
         if (snapshot == null || snapshot.length == 0) return false;
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
@@ -662,11 +671,18 @@ final class CollectionLogScreen extends Screen {
         return true;
     }
 
+    /** Brutal Bosses entries are "<base mob>#<boss type>" and use their base mob's model. */
+    static String bossModel(String entryId) {
+        int split = entryId.indexOf('#');
+        return split < 0 ? entryId : entryId.substring(0, split);
+    }
+
     /**
      * Renders the boss model once, offscreen, into a 32x32-unit still covering the icon box plus an 8-unit margin.
      * A still image cannot animate, and the alpha-only mask cannot leak emissive or custom-shader colour.
      */
-    private void bossSnapshot(DrawContext context, String entityId) {
+    private void bossSnapshot(DrawContext context, String entryId) {
+        String entityId = bossModel(entryId);
         if (BOSS_SNAPSHOTS.containsKey(entityId)) return;
         BOSS_SNAPSHOTS.put(entityId, new Identifier[0]);
         context.draw();
@@ -702,11 +718,21 @@ final class CollectionLogScreen extends Screen {
             color.close();
             return;
         }
+        boolean visible = false;
         NativeImage mask = new NativeImage(SNAPSHOT_SIZE, SNAPSHOT_SIZE, false);
         for (int py = 0; py < SNAPSHOT_SIZE; py++) {
             for (int px = 0; px < SNAPSHOT_SIZE; px++) {
-                mask.setColor(px, py, (color.getColor(px, py) & 0xFF000000) | 0x00FFFFFF);
+                int alpha = color.getColor(px, py) & 0xFF000000;
+                visible |= alpha != 0;
+                mask.setColor(px, py, alpha | 0x00FFFFFF);
             }
+        }
+        // A model that renders nothing (off-frame or invisible pose) would leave an empty tile; use the placeholder.
+        if (!visible) {
+            LOGGER.warn("Collection Log boss {} rendered an empty snapshot; drawing a placeholder instead.", entityId);
+            color.close();
+            mask.close();
+            return;
         }
         String key = Integer.toHexString(entityId.hashCode());
         Identifier colorId = new Identifier("goldclaimclient", "collection_log/boss_" + key);
@@ -835,7 +861,7 @@ final class CollectionLogScreen extends Screen {
 
     private static String description(String category) {
         return switch (category) {
-            case "Plushies" -> "A collectible Gangs plushie.";
+            case "Plushies" -> "A collectible plushie.";
             case "Large Plushies" -> "An oversized display plushie.";
             case "Cosmetics" -> "A wardrobe cosmetic.";
             case "Mounts" -> "A rideable mount variant.";

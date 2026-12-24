@@ -8,6 +8,14 @@ import net.minecraft.network.PacketByteBuf;
 import org.junit.Test;
 
 public class CollectionLogClientTest {
+    @Test
+    public void brutalBossEntriesRenderTheirBaseMobWhileOtherBossesRenderThemselves() {
+        assertEquals("minecraft:zombie", CollectionLogScreen.bossModel("minecraft:zombie#brutalbosses:zombieboss"));
+        assertEquals("botania:doppleganger", CollectionLogScreen.bossModel("botania:doppleganger#hard"));
+        assertEquals("bosses_of_mass_destruction:void_blossom",
+            CollectionLogScreen.bossModel("bosses_of_mass_destruction:void_blossom"));
+    }
+
     private static PacketByteBuf snapshot() {
         PacketByteBuf buffer = PacketByteBufs.create();
         buffer.writeVarInt(2);
@@ -120,5 +128,12 @@ public class CollectionLogClientTest {
         assertEquals("9.9", CollectionLogScreen.percent(999, 10000));
         assertEquals("99", CollectionLogScreen.percent(2406, 2407));
         assertEquals("100", CollectionLogScreen.percent(2407, 2407));
+    }
+
+    @Test
+    public void otherModPlushiesUseTheirRegisteredItemIconWhileGangsRosterIdsUseNbtIcons() {
+        assertTrue(CollectionLogScreen.isItemPlushie("hybrid_aquatic:tiger_shark_plushie"));
+        assertFalse(CollectionLogScreen.isItemPlushie("pikachu"));
+        assertFalse(CollectionLogScreen.isItemPlushie("pikachu_large"));
     }
 }
